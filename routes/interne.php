@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Internal\ApplicationController;
+use App\Http\Controllers\Internal\DocumentController;
 use App\Http\Controllers\Internal\JobPostingController;
 use App\Http\Controllers\Internal\MicrosoftController;
 use App\Http\Controllers\Internal\RecruitmentRequestController;
@@ -32,5 +34,15 @@ Route::prefix('interne')->group(function () {
         // 2. Avis de recrutement
         Route::resource('avis', JobPostingController::class)->except('destroy')->parameters(['avis' => 'posting']);
         Route::post('avis/{posting}/etape', [JobPostingController::class, 'transition'])->name('avis.transition');
+
+        // 4. Traitement des dossiers
+        Route::get('avis/{posting}/dossiers', [ApplicationController::class, 'index'])->name('dossiers.index');
+        Route::get('avis/{posting}/dossiers/saisie', [ApplicationController::class, 'create'])->name('dossiers.create');
+        Route::post('avis/{posting}/dossiers', [ApplicationController::class, 'store'])->name('dossiers.store');
+        Route::post('avis/{posting}/dossiers/actions', [ApplicationController::class, 'bulk'])->name('dossiers.bulk');
+        Route::get('avis/{posting}/dossiers/export', [ApplicationController::class, 'export'])->name('dossiers.export');
+        Route::get('dossiers/{application}', [ApplicationController::class, 'show'])->name('dossiers.show');
+        Route::post('dossiers/{application}/statut', [ApplicationController::class, 'transition'])->name('dossiers.transition');
+        Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
     });
 });
