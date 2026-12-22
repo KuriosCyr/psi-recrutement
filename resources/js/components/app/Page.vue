@@ -4,7 +4,11 @@ import FlashMessages from '@/components/app/FlashMessages.vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 
 /** Gabarit commun des écrans internes : fil d'Ariane, titre, messages, actions. */
-defineProps<{ title: string; subtitle?: string; breadcrumbs?: { title: string; href: string }[] }>();
+defineProps<{
+    title: string;
+    subtitle?: string;
+    breadcrumbs?: { title: string; href: string }[];
+}>();
 </script>
 
 <template>
@@ -15,9 +19,13 @@ defineProps<{ title: string; subtitle?: string; breadcrumbs?: { title: string; h
             <header class="flex flex-wrap items-start justify-between gap-3">
                 <div>
                     <h1 class="text-xl font-semibold">{{ title }}</h1>
-                    <p v-if="subtitle" class="text-sm text-muted-foreground">{{ subtitle }}</p>
+                    <p v-if="subtitle" class="text-sm text-muted-foreground">
+                        {{ subtitle }}
+                    </p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2"><slot name="actions" /></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <slot name="actions" />
+                </div>
             </header>
             <slot />
         </div>

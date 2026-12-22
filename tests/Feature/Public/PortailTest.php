@@ -133,3 +133,7 @@ it('envoie un nouvel avis une seule fois, aux seuls abonnés confirmés de la ca
     }
     expect($posting->fresh()->alerts_sent_at)->not->toBeNull();
 });
+
+it('pose les en-têtes de sécurité sur les pages', function () {
+    $this->get('/')->assertHeader('X-Content-Type-Options', 'nosniff')->assertHeader('X-Frame-Options', 'SAMEORIGIN')->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+});

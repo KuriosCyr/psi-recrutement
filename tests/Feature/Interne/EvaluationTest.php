@@ -292,3 +292,18 @@ it('applique la présélection seulement après validation humaine, dossier par 
         ->and($ecarte->statusLogs()->first()->user_id)->toBe($rh->id)
         ->and($attente->fresh()->status)->toBe(S::EnExamen);
 });
+
+it('ne propose rien tant que tous les évaluateurs attendus n\'ont pas noté', function () {
+    [$posting] = avisAvecGrille();
+    [$alice, $bob] = [membre($posting), membre($posting)];
+    membre($posting, CommitteeRole::Observateur);
+    $application = dossier($posting, S::EnExamen);
+    noter($alice, $application, true, 10, 5);
+
+    $this->actingAs(rh())->get("/interne/avis/{$posting->id}/preselection")
+        ->assertInertia(fn ($p) => $p->where('rows.0.suggestion', 'incomplet')->where('rows.0.score', 100)->where('rows.0.evaluators', 1)->where('rows.0.expected', 2));
+
+    noter($bob, $application, true, 10, 5);
+    $this->actingAs(rh())->get("/interne/avis/{$posting->id}/preselection")
+        ->assertInertia(fn ($p) => $p->where('rows.0.suggestion', 'preselectionner')->where('rows.0.expected', 2));
+});

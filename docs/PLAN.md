@@ -150,3 +150,11 @@ Après validation du rapport final, plus aucune transition n'est possible sur l'
 9. Données de démonstration, documentation, vérification finale, archive.
 
 À la fin de chaque phase : `php artisan test`, `./vendor/bin/pint`, `npm run build`.
+
+## 8. Après réalisation
+
+Le plan a été suivi dans cet ordre. Les écarts et les limites sont décrits dans `docs/BILAN.md`. Trois ajouts par rapport au plan initial :
+
+- une page de **suivi par lien personnel** pour les candidats sans compte (statut public, convocations, désistement) ;
+- un **dépôt provisoire des fichiers** avant l'envoi du formulaire, pour résister aux coupures de connexion ;
+- la règle « **pas de proposition de présélection tant que tous les évaluateurs attendus n'ont pas noté** ».

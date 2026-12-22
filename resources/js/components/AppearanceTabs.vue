@@ -5,9 +5,9 @@ import { useAppearance } from '@/composables/useAppearance';
 const { appearance, updateAppearance } = useAppearance();
 
 const tabs = [
-    { value: 'light', Icon: Sun, label: "Clair" },
-    { value: 'dark', Icon: Moon, label: "Sombre" },
-    { value: 'system', Icon: Monitor, label: "Système" },
+    { value: 'light', Icon: Sun, label: 'Clair' },
+    { value: 'dark', Icon: Moon, label: 'Sombre' },
+    { value: 'system', Icon: Monitor, label: 'Système' },
 ] as const;
 </script>
 

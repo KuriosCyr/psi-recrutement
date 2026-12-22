@@ -23,7 +23,8 @@ defineProps<{
             v-if="status === 'verification-link-sent'"
             class="mb-4 text-center text-sm font-medium text-green-600"
         >
-            Un nouveau lien de confirmation vient d’être envoyé à votre adresse e-mail.
+            Un nouveau lien de confirmation vient d’être envoyé à votre adresse
+            e-mail.
         </div>
 
         <Form

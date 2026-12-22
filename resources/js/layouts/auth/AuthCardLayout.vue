@@ -9,7 +9,6 @@ import {
     CardTitle,
 } from '@/components/ui/card';
 
-
 defineProps<{
     title?: string;
     description?: string;

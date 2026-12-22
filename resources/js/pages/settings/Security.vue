@@ -71,7 +71,9 @@ onUnmounted(() => clearTwoFactorAuthData());
                     v-slot="{ errors, processing, recentlySuccessful }"
                 >
                     <div class="grid gap-2">
-                        <Label for="current_password">Mot de passe actuel</Label>
+                        <Label for="current_password"
+                            >Mot de passe actuel</Label
+                        >
                         <PasswordInput
                             id="current_password"
                             name="current_password"
@@ -145,7 +147,9 @@ onUnmounted(() => clearTwoFactorAuthData());
                     class="flex flex-col items-start justify-start space-y-4"
                 >
                     <p class="text-sm text-muted-foreground">
-                        Avec la double authentification, un code vous sera demandé à chaque connexion. Ce code est fourni par une application d’authentification sur votre téléphone.
+                        Avec la double authentification, un code vous sera
+                        demandé à chaque connexion. Ce code est fourni par une
+                        application d’authentification sur votre téléphone.
                     </p>
 
                     <div>
@@ -173,7 +177,9 @@ onUnmounted(() => clearTwoFactorAuthData());
                     class="flex flex-col items-start justify-start space-y-4"
                 >
                     <p class="text-sm text-muted-foreground">
-                        Un code vous sera demandé à chaque connexion. Il est fourni par l’application d’authentification de votre téléphone.
+                        Un code vous sera demandé à chaque connexion. Il est
+                        fourni par l’application d’authentification de votre
+                        téléphone.
                     </p>
 
                     <div class="relative inline">

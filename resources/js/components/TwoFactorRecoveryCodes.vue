@@ -45,7 +45,9 @@ onMounted(async () => {
                 <LockKeyhole class="size-4" />2FA recovery codes
             </CardTitle>
             <CardDescription>
-                Les codes de récupération permettent de vous reconnecter si vous perdez votre téléphone. Conservez-les dans un gestionnaire de mots de passe.
+                Les codes de récupération permettent de vous reconnecter si vous
+                perdez votre téléphone. Conservez-les dans un gestionnaire de
+                mots de passe.
             </CardDescription>
         </CardHeader>
         <CardContent>
@@ -57,7 +59,8 @@ onMounted(async () => {
                         :is="isRecoveryCodesVisible ? EyeOff : Eye"
                         class="size-4"
                     />
-                    {{ isRecoveryCodesVisible ? 'Masquer' : 'Afficher' }} les codes de récupération
+                    {{ isRecoveryCodesVisible ? 'Masquer' : 'Afficher' }} les
+                    codes de récupération
                 </Button>
 
                 <Form
@@ -109,8 +112,10 @@ onMounted(async () => {
                         </div>
                     </div>
                     <p class="text-xs text-muted-foreground select-none">
-                        Chaque code de récupération ne sert qu’une fois. S’il vous en faut d’autres, cliquez sur
-                        <span class="font-bold">Régénérer les codes</span> ci-dessus.
+                        Chaque code de récupération ne sert qu’une fois. S’il
+                        vous en faut d’autres, cliquez sur
+                        <span class="font-bold">Régénérer les codes</span>
+                        ci-dessus.
                     </p>
                 </div>
             </div>

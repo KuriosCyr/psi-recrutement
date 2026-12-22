@@ -2,7 +2,6 @@
 import { Link } from '@inertiajs/vue3';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 
-
 defineProps<{
     title?: string;
     description?: string;

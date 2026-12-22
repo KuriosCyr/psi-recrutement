@@ -49,15 +49,16 @@ const modalConfig = computed<TwoFactorConfigContent>(() => {
             title: 'Double authentification activée',
             description:
                 'Double authentification is now enabled. Scan the QR code or enter the setup key in your authenticator app.',
-            buttonText: "Fermer",
+            buttonText: 'Fermer',
         };
     }
 
     if (showVerificationStep.value) {
         return {
             title: 'Vérifier le code',
-            description: 'Saisissez le code à 6 chiffres de votre application d’authentification',
-            buttonText: "Continuer",
+            description:
+                'Saisissez le code à 6 chiffres de votre application d’authentification',
+            buttonText: 'Continuer',
         };
     }
 
@@ -65,7 +66,7 @@ const modalConfig = computed<TwoFactorConfigContent>(() => {
         title: 'Activer la double authentification',
         description:
             'Pour terminer, scannez le QR code ou saisissez la clé dans votre application d’authentification',
-        buttonText: "Continuer",
+        buttonText: 'Continuer',
     };
 });
 
@@ -98,6 +99,7 @@ watch(
     async (isOpen) => {
         if (!isOpen) {
             resetModalState();
+
             return;
         }
 

@@ -3,6 +3,7 @@
 namespace App\Services\Scoring;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\CommitteeRole;
 use App\Enums\CriterionType;
 use App\Models\Application;
 use App\Models\JobPosting;
@@ -26,12 +27,13 @@ class PostingScoreService
         $criteria = $posting->criteria()->get();
         $spreadThreshold = $posting->setting('seuil_ecart');
         $cut = $posting->setting('seuil_preselection');
+        $scorers = $posting->committeeMembers()->where('role', '!=', CommitteeRole::Observateur)->pluck('user_id')->all();
 
         return $posting->applications()
             ->whereIn('status', $statuses ?? ApplicationStatus::screenable())
             ->with(['scores', 'conflictDeclarations'])
             ->orderBy('last_name')->orderBy('first_name')->get()
-            ->map(function (Application $application) use ($criteria, $spreadThreshold, $cut) {
+            ->map(function (Application $application) use ($criteria, $spreadThreshold, $cut, $scorers) {
                 // Les notes d'un membre en conflit d'intérêts ne comptent jamais.
                 $conflicted = $application->conflictDeclarations->where('has_conflict', true)->pluck('user_id')->all();
                 $scores = $application->scores->reject(fn ($s) => in_array($s->user_id, $conflicted, true));
@@ -65,6 +67,9 @@ class PostingScoreService
 
                 $verdict = $this->calculator->eliminatoryVerdict($votes);
                 $score = $this->calculator->screeningScore($noted);
+                // Tant qu'un membre attendu (hors conflit d'intérêts) n'a pas noté, la note est provisoire : pas de proposition.
+                $evaluators = $scores->pluck('user_id')->unique()->count();
+                $expected = count(array_diff($scorers, $conflicted));
 
                 return [
                     'application' => $application,
@@ -73,14 +78,15 @@ class PostingScoreService
                     'criteria' => $detail,
                     'discrepancy' => collect($detail)->contains('discrepancy', true),
                     'suggestion' => match (true) {
+                        $evaluators < $expected, $verdict === RankingCalculator::EN_ATTENTE, $noted !== [] && $score === null => 'incomplet',
                         $verdict === RankingCalculator::ECARTE => 'ecarter',
                         $verdict === RankingCalculator::ARBITRAGE => 'arbitrage',
-                        $verdict === RankingCalculator::EN_ATTENTE, $noted !== [] && $score === null => 'incomplet',
                         $noted === [] => 'preselectionner',
                         default => $score >= $cut ? 'preselectionner' : 'ecarter',
                     },
                     'conflicts' => count($conflicted),
-                    'evaluators' => $scores->pluck('user_id')->unique()->count(),
+                    'evaluators' => $evaluators,
+                    'expected' => $expected,
                 ];
             });
     }

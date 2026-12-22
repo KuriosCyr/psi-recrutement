@@ -95,7 +95,8 @@ const user = computed(() => page.props.auth.user);
                             v-if="status === 'verification-link-sent'"
                             class="mt-2 text-sm font-medium text-green-600"
                         >
-                            Un nouveau lien de confirmation vient d’être envoyé à votre adresse e-mail.
+                            Un nouveau lien de confirmation vient d’être envoyé
+                            à votre adresse e-mail.
                         </div>
                     </div>
 
@@ -122,7 +123,6 @@ const user = computed(() => page.props.auth.user);
                     </div>
                 </Form>
             </div>
-
         </SettingsLayout>
     </AppLayout>
 </template>

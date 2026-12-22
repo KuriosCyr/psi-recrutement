@@ -5,7 +5,13 @@ import StatutBadge from '@/components/app/StatutBadge.vue';
 
 /** Gabarit des écrans RH d'un avis : titre, étape et onglets de navigation. */
 const props = defineProps<{
-    posting: { id: number; reference: string; title: string; status: string; status_label: string };
+    posting: {
+        id: number;
+        reference: string;
+        title: string;
+        status: string;
+        status_label: string;
+    };
     current: string;
     title?: string;
 }>();
@@ -31,16 +37,26 @@ const base = `/interne/avis/${props.posting.id}`;
         ]"
     >
         <template #actions>
-            <StatutBadge :value="posting.status" :label="posting.status_label" />
+            <StatutBadge
+                :value="posting.status"
+                :label="posting.status_label"
+            />
             <slot name="actions" />
         </template>
-        <nav class="-mt-1 flex gap-1 overflow-x-auto border-b" aria-label="Sections de l'avis">
+        <nav
+            class="-mt-1 flex gap-1 overflow-x-auto border-b"
+            aria-label="Sections de l'avis"
+        >
             <Link
                 v-for="tab in tabs"
                 :key="tab.key"
                 :href="base + tab.path"
                 class="border-b-2 px-3 py-2 text-sm whitespace-nowrap"
-                :class="tab.key === current ? 'border-primary font-semibold text-primary' : 'border-transparent text-muted-foreground hover:text-foreground'"
+                :class="
+                    tab.key === current
+                        ? 'border-primary font-semibold text-primary'
+                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                "
                 :aria-current="tab.key === current ? 'page' : undefined"
             >
                 {{ tab.label }}

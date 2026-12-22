@@ -88,7 +88,9 @@ export const useTwoFactorAuth = (): UseTwoFactorAuthReturn => {
                 recoveryCodes.url(),
             );
         } catch {
-            errors.value.push('Impossible de charger les codes de récupération');
+            errors.value.push(
+                'Impossible de charger les codes de récupération',
+            );
             recoveryCodesList.value = [];
         }
     };

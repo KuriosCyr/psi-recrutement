@@ -40,6 +40,7 @@ class ScreeningController extends Controller
                 'suggestion' => $row['suggestion'],
                 'conflicts' => $row['conflicts'],
                 'evaluators' => $row['evaluators'],
+                'expected' => $row['expected'],
             ])->values(),
             'progress' => $screening->progress($posting)->map(fn (array $p) => [
                 'name' => $p['member']->user->name, 'role' => $p['member']->role->label(),
