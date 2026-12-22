@@ -7,6 +7,7 @@ use App\Enums\PostingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\JobPosting;
 use App\Models\QcmAttempt;
+use App\Models\Test;
 use App\Models\TestParticipation;
 use Illuminate\Database\UniqueConstraintViolationException;
 
@@ -61,17 +62,42 @@ class QcmService
         }
         $late = now()->gt($attempt->deadline_at->addSeconds(self::GRACE_SECONDS));
 
-        return $this->finalize($attempt, $late ? [] : $answers);
+        // Envoi trop tardif : seules comptent les réponses enregistrées pendant le temps imparti.
+        return $this->finalize($attempt, $late ? ($attempt->answers ?? []) : $answers);
     }
 
-    /** Clôture les tentatives dont le temps est écoulé sans envoi : note zéro. */
+    /**
+     * Enregistre les réponses au fil du test, pour qu'un téléphone éteint ne fasse pas tout perdre.
+     * Ne fait rien si le test est envoyé, clos ou si le temps est écoulé.
+     *
+     * @param  array<int, int|string|null>  $answers
+     */
+    public function saveDraft(QcmAttempt $attempt, array $answers): bool
+    {
+        $test = $attempt->participation->test;
+        if ($test->posting->status !== PostingStatus::Epreuves || now()->gt($attempt->deadline_at->addSeconds(self::GRACE_SECONDS))) {
+            return false;
+        }
+
+        // La condition est dans la requête : un enregistrement en retard n'écrase jamais des réponses déjà envoyées.
+        return QcmAttempt::query()->whereKey($attempt->id)->whereNull('submitted_at')
+            ->update(['answers' => json_encode((object) $this->clean($test, $answers))]) === 1;
+    }
+
+    /** @return array<int, int|null> réponses limitées aux questions du test */
+    private function clean(Test $test, array $answers): array
+    {
+        return collect($answers)->only($test->qcmQuestions->pluck('id'))->map(fn ($v) => $v === null || $v === '' ? null : (int) $v)->all();
+    }
+
+    /** Clôture les tentatives dont le temps est écoulé sans envoi : elles sont notées sur les réponses enregistrées. */
     public function finalizeExpired(): int
     {
         $expired = QcmAttempt::query()->whereNull('submitted_at')->where('deadline_at', '<', now()->subSeconds(self::GRACE_SECONDS))
             // Un avis terminé ou annulé ne change plus.
             ->whereHas('participation.test.posting', fn ($q) => $q->whereIn('status', [PostingStatus::Epreuves, PostingStatus::Deliberation]))
             ->with('participation.test')->get();
-        $expired->each(fn (QcmAttempt $attempt) => $this->finalize($attempt, []));
+        $expired->each(fn (QcmAttempt $attempt) => $this->finalize($attempt, $attempt->answers ?? []));
 
         return $expired->count();
     }
@@ -93,7 +119,7 @@ class QcmService
 
         $attempt->update([
             'submitted_at' => now(),
-            'answers' => collect($answers)->only($questions->pluck('id'))->map(fn ($v) => $v === null || $v === '' ? null : (int) $v)->all(),
+            'answers' => $this->clean($test, $answers),
             'score' => $score,
         ]);
         $attempt->participation->update(['score' => $score]);

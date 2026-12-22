@@ -26,6 +26,7 @@ Route::get('suivi/{reference}/{token}', [ApplyController::class, 'tracking'])->m
 Route::post('suivi/{reference}/{token}/desistement', [ApplyController::class, 'withdraw'])->middleware('throttle:6,1')->name('suivi.withdraw');
 
 // QCM en ligne : lien personnel reçu dans la convocation
-Route::get('qcm/{token}', [QcmController::class, 'show'])->middleware('throttle:60,1')->name('qcm.show');
-Route::post('qcm/{token}/demarrer', [QcmController::class, 'start'])->middleware('throttle:10,1')->name('qcm.start');
-Route::post('qcm/{token}/reponses', [QcmController::class, 'submit'])->middleware('throttle:20,1')->name('qcm.submit');
+Route::get('qcm/{token}', [QcmController::class, 'show'])->middleware('throttle:qcm')->name('qcm.show');
+Route::post('qcm/{token}/demarrer', [QcmController::class, 'start'])->middleware('throttle:qcm')->name('qcm.start');
+Route::post('qcm/{token}/reponses', [QcmController::class, 'submit'])->middleware('throttle:qcm')->name('qcm.submit');
+Route::put('qcm/{token}/reponses', [QcmController::class, 'draft'])->middleware('throttle:qcm')->name('qcm.draft');

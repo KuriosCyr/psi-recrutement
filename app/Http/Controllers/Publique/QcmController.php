@@ -7,6 +7,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\TestParticipation;
 use App\Services\QcmService;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -40,6 +41,7 @@ class QcmController extends Controller
             'message' => $unavailable,
             'remaining' => $running ? max(0, (int) now()->diffInSeconds($attempt->deadline_at, false)) : 0,
             // Les bonnes réponses ne sont jamais envoyées au navigateur.
+            'saved' => (object) ($running ? ($attempt->answers ?? []) : []),
             'questions' => $running ? $test->qcmQuestions->map(fn ($q) => ['id' => $q->id, 'text' => $q->text, 'options' => $q->options]) : [],
         ]);
     }
@@ -59,6 +61,16 @@ class QcmController extends Controller
         $qcm->submit($participation->attempt, $data['answers'] ?? []);
 
         return redirect()->route('qcm.show', $token)->with('success', 'Vos réponses sont enregistrées. Merci.');
+    }
+
+    /** Enregistrement automatique pendant le test. */
+    public function draft(Request $request, string $token, QcmService $qcm): JsonResponse
+    {
+        $participation = $this->find($token);
+        abort_unless($participation->attempt, 404);
+        $data = $request->validate(['answers' => ['present', 'array'], 'answers.*' => ['nullable', 'integer', 'min:0', 'max:10']]);
+
+        return response()->json(['saved' => $qcm->saveDraft($participation->attempt, $data['answers'])]);
     }
 
     private function find(string $token): TestParticipation
