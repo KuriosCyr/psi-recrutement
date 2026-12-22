@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Internal\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\TemplatePreview;
 use App\Models\AuditLog;
 use App\Models\AuditLog as Log;
 use App\Models\EmailTemplate;
@@ -10,10 +11,15 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Support\AuditAccess;
 use App\Support\EmailTemplates;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 /** Administration : modèles d'e-mails, paramètres généraux, journal d'audit. */
 class SettingsController extends Controller
@@ -40,18 +46,58 @@ class SettingsController extends Controller
 
             return back()->with('success', 'Modèle rétabli dans sa version par défaut.');
         }
-        $data = $request->validate(['subject' => ['required', 'string', 'max:255'], 'body' => ['required', 'string', 'max:10000']]);
-
-        // Une variable inconnue resterait vide dans l'e-mail : on la refuse.
-        preg_match_all('/\{\{\s*([a-z_]+)\s*\}\}/', $data['subject'].' '.$data['body'], $matches);
-        $unknown = array_diff(array_unique($matches[1]), $template->variables ?? []);
-        if ($unknown) {
-            return back()->withErrors(['body' => 'Variable(s) inconnue(s) pour ce modèle : '.implode(', ', $unknown).'.']);
-        }
+        $data = $this->validatedTemplate($request, $template);
         $template->update($data);
         AuditLog::record('gabarit.modification', $template, "Modèle d'e-mail « {$template->name} » modifié");
 
         return back()->with('success', 'Modèle d\'e-mail enregistré.');
+    }
+
+    /** Aperçu du texte en cours de saisie, avec des données fictives. */
+    public function previewTemplate(Request $request, EmailTemplate $template): JsonResponse
+    {
+        $mail = $this->sample($this->validatedTemplate($request, $template));
+
+        return response()->json(['subject' => $mail->previewSubject, 'html' => (string) $mail->render()]);
+    }
+
+    /** Envoi d'essai à sa propre adresse, tout de suite : il vérifie aussi la configuration SMTP. */
+    public function testTemplate(Request $request, EmailTemplate $template): RedirectResponse
+    {
+        $mail = $this->sample($this->validatedTemplate($request, $template));
+        $to = $request->user()->email;
+        try {
+            Mail::to($to)->sendNow($mail);
+        } catch (TransportExceptionInterface $e) {
+            report($e);
+
+            return back()->with('error', 'L\'envoi a échoué : '.Str::limit($e->getMessage(), 200));
+        }
+
+        return back()->with('success', in_array(config('mail.default'), ['log', 'array'], true)
+            ? 'Aucun e-mail n\'est parti : la plateforme les écrit dans storage/logs (MAIL_MAILER='.config('mail.default').').'
+            : "E-mail d'essai envoyé à {$to}.");
+    }
+
+    private function sample(array $data): TemplatePreview
+    {
+        $rendered = (new EmailTemplate($data))->render(EmailTemplates::SAMPLE);
+
+        return new TemplatePreview($rendered['subject'], $rendered['body']);
+    }
+
+    /** @return array{subject: string, body: string} */
+    private function validatedTemplate(Request $request, EmailTemplate $template): array
+    {
+        $data = $request->validate(['subject' => ['required', 'string', 'max:255'], 'body' => ['required', 'string', 'max:10000']]);
+
+        // Une variable inconnue resterait vide dans l'e-mail : on la refuse.
+        preg_match_all('/\{\{\s*([a-z_]+)\s*\}\}/', $data['subject'].' '.$data['body'], $matches);
+        if ($unknown = array_diff(array_unique($matches[1]), $template->variables ?? [])) {
+            throw ValidationException::withMessages(['body' => 'Variable(s) inconnue(s) pour ce modèle : '.implode(', ', $unknown).'.']);
+        }
+
+        return $data;
     }
 
     public function settings(): Response

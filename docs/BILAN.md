@@ -2,7 +2,7 @@
 
 Ce document ne masque rien. Il est écrit pour que le DRH et le chef de projet sachent exactement où en est la plateforme avant de la mettre entre les mains de vrais candidats.
 
-> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. Quatorze défauts importants l'ont été ensuite : décisions sans notes, entretien incomplet présenté comme complet, note perdue après une absence cochée par erreur, retrait d'un membre qui a noté, QCM modifiable ou accepté après coup, refus devinable par le candidat, adresse d'autrui bloquée, doublons simultanés, DRH validant sa propre demande, avis sans demande validée, PV muet sur les conflits, connexion Microsoft ouverte à toute organisation, intégration continue cassée, failles connues de Fortify. La suite compte désormais 391 tests, verts sur SQLite et sur MySQL 8.0. Le reste de ce document décrit la livraison d'origine.
+> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. Quatorze défauts importants l'ont été ensuite : décisions sans notes, entretien incomplet présenté comme complet, note perdue après une absence cochée par erreur, retrait d'un membre qui a noté, QCM modifiable ou accepté après coup, refus devinable par le candidat, adresse d'autrui bloquée, doublons simultanés, DRH validant sa propre demande, avis sans demande validée, PV muet sur les conflits, connexion Microsoft ouverte à toute organisation, intégration continue cassée, failles connues de Fortify. La suite compte désormais 433 tests, verts sur SQLite et sur MySQL 8.0. Se sont ajoutés ensuite : logo et couleurs, pages d'erreur en français, réponses de QCM enregistrées sur le serveur pendant le test, aperçu et envoi d'essai des modèles d'e-mails, état du système pour l'administrateur, politique de sécurité du contenu. Les chiffres des sections 1 et 2 et la phrase ci-dessous décrivent la livraison d'origine ; les sections 3 et 5 sont à jour.
 
 ## En une phrase
 
@@ -44,8 +44,8 @@ Exigences transverses : policies ou contrôle de rôle sur toutes les routes int
 
 ## 3. Ce qui n'a PAS pu être vérifié
 
-1. **MySQL 8.** L'environnement de construction n'avait pas de serveur MySQL. Tous les tests tournent sur SQLite. Le code n'utilise que des requêtes portables et les longueurs d'index ont été relues, mais **rien ne remplace un essai réel** : `php artisan migrate:fresh --seed` puis `php artisan test` sur une base MySQL de test (voir `phpunit.xml`). C'est la première chose à faire.
-2. **Windows / WAMP.** Développé et testé sous Linux. La procédure WAMP du README est écrite de mémoire d'expert, pas rejouée.
+1. **MySQL 8 : vérifié depuis.** La suite complète et la démonstration passent sur MySQL 8.0 sous Linux, et l'intégration continue les rejoue à chaque proposition de modification.
+2. **Windows / WAMP.** Développé et testé sous Linux. La procédure WAMP du README n'a pas encore été rejouée. `php artisan recrutement:diagnostic` aide à repérer ce qui manque.
 3. **Envoi d'e-mails réel.** Vérifié jusqu'à l'émission par la file d'attente vers le journal (`MAIL_MAILER=log`). Aucun serveur SMTP n'a été utilisé : délivrabilité, SPF/DKIM et classement en indésirables restent à tester.
 4. **Microsoft Entra ID.** Le parcours est testé avec un faux fournisseur (compte existant accepté, compte inconnu ou désactivé refusé). Aucun vrai locataire Microsoft n'a été utilisé.
 5. **Charge.** Aucun test de montée en charge (par exemple 500 candidatures le dernier jour).
@@ -78,7 +78,8 @@ Le plancher vient de la pile imposée : Vue + Inertia pèsent à eux seuls 324 K
 - Les doublons sont cherchés à l'intérieur d'un avis, pas d'un avis à l'autre.
 
 **QCM en ligne**
-- Les réponses en cours sont gardées sur le téléphone du candidat et envoyées à la fin. Si le téléphone s'éteint, elles sont perdues et la note est 0 à l'expiration.
+- Les réponses sont enregistrées sur le serveur au fur et à mesure. Un test jamais envoyé est noté sur ce qui a été enregistré. Sans aucune connexion pendant tout le test, il ne reste que la copie du téléphone, à envoyer avant la fin du temps.
+- Le chronomètre et l'envoi automatique ne démarraient qu'après un rechargement de la page : corrigé, vérifié dans un navigateur.
 - Aucune surveillance : rien n'empêche de se faire aider. Questions à réponse unique, dans un ordre fixe.
 
 **Données personnelles**
@@ -91,13 +92,13 @@ Le plancher vient de la pile imposée : Vue + Inertia pèsent à eux seuls 324 K
 - Le dépôt provisoire de fichiers est public (limité à 30 par minute et par adresse, 5 Mo, purge à 48 h). Un attaquant patient peut remplir du disque : surveillez l'espace.
 - Pas de CAPTCHA : piège à robots et limitation de débit seulement.
 - Le lien de suivi sans compte vaut identifiant : quiconque lit le message reçu par le candidat peut voir le statut public et se désister à sa place.
-- Pas d'en-tête Content-Security-Policy.
+- La politique de sécurité du contenu (CSP) bloque les scripts extérieurs, mais autorise les styles écrits dans la page, dont les composants ont besoin.
 - La connexion Microsoft ne redemande pas le second facteur de l'application (elle s'en remet à celui de Microsoft).
 - Aucun audit de sécurité externe n'a été réalisé.
 
 **Technique**
 - Les fichiers Word ne s'affichent pas dans la visionneuse (téléchargement).
-- Les modèles d'e-mails se modifient en texte simple, sans aperçu ni envoi d'essai.
+- Les modèles d'e-mails se modifient en texte simple, avec aperçu et envoi d'essai à soi-même.
 - Les contrôleurs les plus simples valident avec `$request->validate()` plutôt qu'avec une classe Form Request ; les formulaires importants ont leur classe.
 - Les parcours dans le navigateur ont été joués avec des scripts ponctuels qui ne font pas partie du dépôt. Il n'y a donc pas de tests de bout en bout rejouables.
 
