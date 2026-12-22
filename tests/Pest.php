@@ -3,11 +3,14 @@
 use App\Enums\ApplicationStatus;
 use App\Enums\CommitteeRole;
 use App\Enums\PostingStatus;
+use App\Enums\TestType;
 use App\Models\Application;
 use App\Models\Candidate;
 use App\Models\CommitteeMember;
 use App\Models\JobPosting;
 use App\Models\ScreeningCriterion;
+use App\Models\Test;
+use App\Models\TestParticipation;
 use App\Models\User;
 use App\Services\ScreeningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -107,4 +110,41 @@ function noter(User $member, Application $application, bool $diplome, float $exp
         $criteria[1]->id => ['score' => $experience],
         $criteria[2]->id => ['score' => $motivation],
     ]);
+}
+
+/**
+ * Concours complet arrivé en délibération : grille notée par deux membres, un test écrit (/20, poids 1, seuil 8)
+ * et un entretien (/20, poids 2). Cinq candidats convoqués :
+ *  - Afi : présélection 93,33 ; épreuves 76,67 ; finale 81,67 → 1re
+ *  - Brice et Dieudonné : présélection 60 ; épreuves 86,67 ; finale 78,67 → 2es ex aequo
+ *  - Carine : 7/20 à l'écrit (sous le seuil) → non classable
+ *  - Eudes : absent à l'écrit (épreuve à seuil) → non classable
+ *
+ * @return array{posting: JobPosting, apps: array<string, Application>, tests: array<int, Test>, members: array<int, User>}
+ */
+function concours(): array
+{
+    [$posting] = avisAvecGrille();
+    $members = [membre($posting, CommitteeRole::President), membre($posting)];
+    $data = [
+        'Afi' => [9, 5, 14, 16, false], 'Brice' => [6, 3, 18, 17, false], 'Carine' => [10, 5, 7, 19, false],
+        'Dieudonné' => [6, 3, 18, 17, false], 'Eudes' => [8, 4, null, 15, true],
+    ];
+    $apps = [];
+    foreach ($data as $name => [$experience, $motivation]) {
+        $apps[$name] = dossier($posting, ApplicationStatus::EnExamen, ['first_name' => $name, 'last_name' => 'Zinsou', 'gender' => in_array($name, ['Afi', 'Carine']) ? 'F' : 'M']);
+        foreach ($members as $member) {
+            noter($member, $apps[$name], true, $experience, $motivation);
+        }
+    }
+    $ecrit = Test::factory()->create(['job_posting_id' => $posting->id, 'title' => 'Test écrit', 'max_score' => 20, 'weight' => 1, 'eliminatory_threshold' => 8, 'position' => 1]);
+    $entretien = Test::factory()->type(TestType::Entretien)->create(['job_posting_id' => $posting->id, 'title' => 'Entretien', 'max_score' => 20, 'weight' => 2, 'position' => 2]);
+    foreach ($data as $name => [, , $noteEcrit, $noteEntretien, $absent]) {
+        $apps[$name]->update(['status' => ApplicationStatus::Convoque]);
+        TestParticipation::query()->create(['test_id' => $ecrit->id, 'application_id' => $apps[$name]->id, 'convoked_at' => now(), 'score' => $noteEcrit, 'absent' => $absent]);
+        TestParticipation::query()->create(['test_id' => $entretien->id, 'application_id' => $apps[$name]->id, 'convoked_at' => now(), 'score' => $noteEntretien]);
+    }
+    $posting->update(['status' => PostingStatus::Deliberation]);
+
+    return ['posting' => $posting->fresh(), 'apps' => $apps, 'tests' => [$ecrit, $entretien], 'members' => $members];
 }

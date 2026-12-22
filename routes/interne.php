@@ -9,7 +9,9 @@ use App\Http\Controllers\Internal\JobPostingController;
 use App\Http\Controllers\Internal\MicrosoftController;
 use App\Http\Controllers\Internal\QcmQuestionController;
 use App\Http\Controllers\Internal\RecruitmentRequestController;
+use App\Http\Controllers\Internal\ReportController;
 use App\Http\Controllers\Internal\ScreeningController;
+use App\Http\Controllers\Internal\SynthesisController;
 use App\Http\Controllers\Internal\TestController;
 use Illuminate\Support\Facades\Route;
 
@@ -80,6 +82,17 @@ Route::prefix('interne')->group(function () {
         Route::put('epreuves/{test}/questions', [TestController::class, 'saveInterviewQuestions'])->name('epreuves.questions');
         Route::put('epreuves/{test}/qcm', [TestController::class, 'saveQcm'])->name('epreuves.qcm');
         Route::resource('qcm-questions', QcmQuestionController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['qcm-questions' => 'question']);
+
+        // 7. Synthèse, décisions, rapport final, export SIRH
+        Route::get('avis/{posting}/synthese', [SynthesisController::class, 'show'])->name('synthese.show');
+        Route::post('avis/{posting}/synthese/decisions', [SynthesisController::class, 'decide'])->name('synthese.decide');
+        Route::post('avis/{posting}/synthese/notifications', [SynthesisController::class, 'notify'])->name('synthese.notify');
+        Route::get('dossiers/{application}/export-sirh.json', [SynthesisController::class, 'hiredJson'])->name('dossiers.sirh.json');
+        Route::get('dossiers/{application}/export-sirh.xlsx', [SynthesisController::class, 'hiredXlsx'])->name('dossiers.sirh.xlsx');
+        Route::get('avis/{posting}/rapports', [ReportController::class, 'index'])->name('rapports.index');
+        Route::post('avis/{posting}/rapports', [ReportController::class, 'store'])->name('rapports.store');
+        Route::get('rapports/{report}/pdf', [ReportController::class, 'download'])->name('rapports.download');
+        Route::post('rapports/{report}/valider', [ReportController::class, 'validateReport'])->name('rapports.validate');
 
         // 6 bis. Grilles d'entretien (membres du comité)
         Route::get('avis/{posting}/entretiens', [InterviewController::class, 'index'])->name('entretiens.index');

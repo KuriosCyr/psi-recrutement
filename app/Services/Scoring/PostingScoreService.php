@@ -6,6 +6,7 @@ use App\Enums\ApplicationStatus;
 use App\Enums\CriterionType;
 use App\Models\Application;
 use App\Models\JobPosting;
+use App\Models\TestParticipation;
 use Illuminate\Support\Collection;
 
 /** Charge les notes d'un avis et applique les règles de RankingCalculator. */
@@ -82,5 +83,52 @@ class PostingScoreService
                     'evaluators' => $scores->pluck('user_id')->unique()->count(),
                 ];
             });
+    }
+
+    /**
+     * Classement final des dossiers encore en lice (présélectionnés, convoqués ou déjà décidés).
+     * Chaque ligne : notes de présélection et d'épreuves sur 100, note finale, rang, motifs de non-classement.
+     *
+     * @return Collection<int, array{application: Application, screening: float|null, tests: array, tests_score: float|null, final: float|null, classable: bool, complete: bool, reasons: array<int, string>, rank: int|null}>
+     */
+    public function ranking(JobPosting $posting): Collection
+    {
+        $settings = $posting->scoringSettings();
+        $tests = $posting->tests()->get();
+        $hasScreening = $posting->criteria()->where('type', CriterionType::Note)->exists();
+        $hasTests = $tests->isNotEmpty();
+        $participations = TestParticipation::query()->whereIn('test_id', $tests->pluck('id'))->get()->groupBy('application_id');
+
+        $rows = $this->screening($posting, ApplicationStatus::inRace())->map(function (array $row) use ($tests, $participations, $settings, $hasScreening, $hasTests) {
+            $mine = $participations->get($row['application']->id, collect())->keyBy('test_id');
+            $input = [];
+            $detail = [];
+            foreach ($tests as $test) {
+                $p = $mine->get($test->id);
+                $input[$test->id] = ['max' => $test->max_score, 'weight' => $test->weight, 'threshold' => $test->eliminatory_threshold, 'score' => $p?->score, 'absent' => (bool) $p?->absent];
+                $detail[$test->id] = ['score' => $p?->score, 'absent' => (bool) $p?->absent];
+            }
+            $result = $this->calculator->testsScore($input);
+
+            return [
+                'application' => $row['application'],
+                'screening' => $row['score'],
+                'tests' => $detail,
+                'tests_score' => $result['score'],
+                // Sous le seuil d'une épreuve : non classable, donc pas de note finale.
+                'final' => $result['classable']
+                    ? $this->calculator->finalScore($row['score'], $result['score'], $settings['poids_preselection'], $settings['poids_epreuves'], $hasScreening, $hasTests)
+                    : null,
+                'classable' => $result['classable'],
+                'complete' => $result['complete'] && (! $hasScreening || $row['score'] !== null),
+                'reasons' => $tests->whereIn('id', $result['reasons'])->pluck('title')->values()->all(),
+                'rank' => null,
+            ];
+        });
+
+        $ranks = $this->calculator->rank($rows->mapWithKeys(fn ($r) => [$r['application']->id => $r['final']])->all());
+
+        return $rows->map(fn ($r) => [...$r, 'rank' => $ranks[$r['application']->id] ?? null])
+            ->sortBy(fn ($r) => [$r['rank'] ?? PHP_INT_MAX, $r['application']->full_name])->values();
     }
 }
