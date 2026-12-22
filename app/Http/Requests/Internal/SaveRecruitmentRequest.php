@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Internal;
 
 use App\Enums\ContractType;
+use App\Models\RecruitmentRequest;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -10,7 +11,10 @@ class SaveRecruitmentRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Le contrôleur applique la policy.
+        // Les droits sont vérifiés avant la validation.
+        return $this->route('demande')
+            ? $this->user()->can('update', $this->route('demande'))
+            : $this->user()->can('create', RecruitmentRequest::class);
     }
 
     public function rules(): array

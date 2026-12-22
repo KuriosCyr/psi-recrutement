@@ -7,7 +7,9 @@ use App\Models\Application;
 use App\Models\Candidate;
 use App\Models\CommitteeMember;
 use App\Models\JobPosting;
+use App\Models\ScreeningCriterion;
 use App\Models\User;
+use App\Services\ScreeningService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Tests\TestCase;
@@ -76,4 +78,33 @@ function televerser(string $name = 'cv.pdf', string $mime = 'application/pdf', i
 {
     return test()->postJson('/televersements', ['file' => UploadedFile::fake()->create($name, $kilobytes, $mime)])
         ->assertOk()->json('token');
+}
+
+/**
+ * Avis en présélection avec une grille type : un critère éliminatoire (diplôme),
+ * expérience /10 poids 2, motivation /5 poids 1.
+ *
+ * @return array{0: JobPosting, 1: ScreeningCriterion, 2: ScreeningCriterion, 3: ScreeningCriterion}
+ */
+function avisAvecGrille(PostingStatus $status = PostingStatus::Preselection): array
+{
+    $posting = avis($status);
+    $diplome = ScreeningCriterion::factory()->eliminatory()->create(['job_posting_id' => $posting->id, 'position' => 0]);
+    $experience = ScreeningCriterion::factory()->create(['job_posting_id' => $posting->id, 'label' => 'Expérience', 'max_score' => 10, 'weight' => 2, 'position' => 1]);
+    $motivation = ScreeningCriterion::factory()->create(['job_posting_id' => $posting->id, 'label' => 'Motivation', 'max_score' => 5, 'weight' => 1, 'position' => 2]);
+
+    return [$posting, $diplome, $experience, $motivation];
+}
+
+/** Déclare l'absence de conflit puis note un dossier, comme le ferait le membre. */
+function noter(User $member, Application $application, bool $diplome, float $experience, float $motivation): void
+{
+    $criteria = $application->posting->criteria()->get();
+    $service = app(ScreeningService::class);
+    $service->declareConflicts($application->posting, $member, [$application->id => ['has_conflict' => false]]);
+    $service->saveScores($application, $member, [
+        $criteria[0]->id => ['passed' => $diplome],
+        $criteria[1]->id => ['score' => $experience],
+        $criteria[2]->id => ['score' => $motivation],
+    ]);
 }

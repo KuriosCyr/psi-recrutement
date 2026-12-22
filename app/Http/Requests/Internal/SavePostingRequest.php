@@ -5,6 +5,7 @@ namespace App\Http\Requests\Internal;
 use App\Enums\ContractType;
 use App\Enums\PostingType;
 use App\Enums\QuestionType;
+use App\Models\JobPosting;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,7 +13,10 @@ class SavePostingRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Le contrôleur applique la policy.
+        // Les droits sont vérifiés avant la validation.
+        return $this->route('posting')
+            ? $this->user()->can('manage', $this->route('posting'))
+            : $this->user()->can('create', JobPosting::class);
     }
 
     public function rules(): array

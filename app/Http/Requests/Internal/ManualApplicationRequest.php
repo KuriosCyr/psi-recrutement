@@ -13,7 +13,8 @@ class ManualApplicationRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return true; // Le contrôleur applique la policy.
+        // Les droits sont vérifiés avant la validation.
+        return $this->user()->can('manage', $this->route('posting'));
     }
 
     public function rules(): array

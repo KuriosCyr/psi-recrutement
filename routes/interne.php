@@ -1,10 +1,13 @@
 <?php
 
 use App\Http\Controllers\Internal\ApplicationController;
+use App\Http\Controllers\Internal\CommitteeController;
 use App\Http\Controllers\Internal\DocumentController;
+use App\Http\Controllers\Internal\EvaluationController;
 use App\Http\Controllers\Internal\JobPostingController;
 use App\Http\Controllers\Internal\MicrosoftController;
 use App\Http\Controllers\Internal\RecruitmentRequestController;
+use App\Http\Controllers\Internal\ScreeningController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,5 +47,22 @@ Route::prefix('interne')->group(function () {
         Route::get('dossiers/{application}', [ApplicationController::class, 'show'])->name('dossiers.show');
         Route::post('dossiers/{application}/statut', [ApplicationController::class, 'transition'])->name('dossiers.transition');
         Route::get('documents/{document}', [DocumentController::class, 'show'])->name('documents.show');
+
+        // 5. Comité, grille et présélection (RH)
+        Route::get('avis/{posting}/comite', [CommitteeController::class, 'show'])->name('comite.show');
+        Route::post('avis/{posting}/comite', [CommitteeController::class, 'storeMember'])->name('comite.store');
+        Route::delete('avis/{posting}/comite/{member}', [CommitteeController::class, 'destroyMember'])->name('comite.destroy');
+        Route::put('avis/{posting}/grille', [CommitteeController::class, 'saveGrid'])->name('grille.save');
+        Route::post('avis/{posting}/conflits/{declaration}/lever', [CommitteeController::class, 'liftConflict'])->name('conflits.lever');
+        Route::get('avis/{posting}/preselection', [ScreeningController::class, 'show'])->name('preselection.show');
+        Route::post('avis/{posting}/preselection/valider', [ScreeningController::class, 'validateShortlist'])->name('preselection.valider');
+        Route::post('avis/{posting}/preselection/relances', [ScreeningController::class, 'remind'])->name('preselection.relances');
+
+        // 5 bis. Espace du membre de comité (évaluation à l'aveugle)
+        Route::get('evaluations', [EvaluationController::class, 'index'])->name('evaluations.index');
+        Route::get('avis/{posting}/evaluation', [EvaluationController::class, 'posting'])->name('evaluations.posting');
+        Route::post('avis/{posting}/evaluation/conflits', [EvaluationController::class, 'declare'])->name('evaluations.declare');
+        Route::get('evaluation/{application}', [EvaluationController::class, 'show'])->name('evaluations.show');
+        Route::post('evaluation/{application}', [EvaluationController::class, 'store'])->name('evaluations.store');
     });
 });
