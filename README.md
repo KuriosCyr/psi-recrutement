@@ -203,15 +203,15 @@ L'ID du locataire est obligatoire : s'il est vide ou vaut `common`, `organizatio
 - [ ] `MAIL_MAILER=smtp` configuré et testé (un e-mail réel reçu)
 - [ ] File d'attente et planificateur en service (sections 5 et 6)
 - [ ] `php artisan db:seed --class=InitialSeeder` (et **pas** le jeu de démonstration)
-- [ ] Logo et couleurs remplacés (section 9), texte « Protection des données » validé
+- [ ] Couleurs confirmées avec la charte officielle (section 9), texte « Protection des données » validé
 - [ ] Sauvegarde quotidienne de la base **et** du dossier `storage/app/private` (pièces des candidats, PV)
 - [ ] Compression active (vérifier l'en-tête `Content-Encoding: gzip` sur les fichiers `.js`)
 - [ ] Points ouverts de `docs/BILAN.md` traités
 
 ## 9. Logo et couleurs
 
-- **Logo** : remplacez `public/images/logo.svg` (même nom). Le fichier livré est un emplacement vide marqué « à remplacer ».
-- **Couleurs** : un seul fichier, `resources/css/theme-psi.css`. Les valeurs livrées sont des emplacements neutres. Après modification : `npm run build`.
+- **Logo** : logo PSI Bénin en place. Trois fichiers dans `public/images/` : `logo.png` (site), `logo-fond-blanc.png` (PDF, e-mails, moteurs de recherche) et `logo-partage.png` (aperçu WhatsApp et LinkedIn, 1200 × 630). Les icônes d'onglet sont `public/favicon.ico` et `public/apple-touch-icon.png`.
+- **Couleurs** : `resources/css/theme-psi.css` pour le site (puis `npm run build`), `resources/views/pdf/base.blade.php` pour les PDF, `resources/views/vendor/mail/html/themes/psi.css` pour les e-mails. Elles sont relevées sur le logo : à confirmer avec la charte officielle.
 
 ## 10. Qualité
 

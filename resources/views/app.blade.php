@@ -13,7 +13,7 @@
             <meta property="og:title" content="{{ $meta['title'] ?? config('app.name') }}">
             <meta property="og:description" content="{{ $meta['description'] ?? '' }}">
             <meta property="og:url" content="{{ $meta['url'] ?? url()->current() }}">
-            <meta property="og:image" content="{{ asset('images/logo.svg') }}">
+            <meta property="og:image" content="{{ asset('images/logo-partage.png') }}">
             <meta property="og:locale" content="fr_FR">
             @isset($meta['jsonLd'])
                 <script type="application/ld+json">{!! json_encode($meta['jsonLd'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) !!}</script>
@@ -26,7 +26,6 @@
             html.dark { background-color: oklch(0.145 0 0); }
         </style>
         <link rel="icon" href="/favicon.ico" sizes="any">
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml">
         <link rel="apple-touch-icon" href="/apple-touch-icon.png">
         @vite(['resources/js/app.ts', "resources/js/pages/{$page['component']}.vue"])
         @inertiaHead

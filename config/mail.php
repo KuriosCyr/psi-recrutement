@@ -115,4 +115,10 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // Thème et en-tête aux couleurs de PSI Bénin : resources/views/vendor/mail
+    'markdown' => [
+        'theme' => 'psi',
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
 ];

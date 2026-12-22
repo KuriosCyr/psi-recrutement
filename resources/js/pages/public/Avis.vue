@@ -60,7 +60,9 @@ const subscribe = () =>
 
 <template>
     <PublicLayout title="Avis de recrutement">
-        <div class="rounded-lg bg-[var(--psi-fond-doux)] p-4">
+        <div
+            class="rounded-lg border-l-4 border-l-[var(--psi-accent)] bg-[var(--psi-fond-doux)] p-4"
+        >
             <h1 class="text-xl font-semibold text-[var(--psi-primaire)]">
                 Avis de recrutement
             </h1>
