@@ -14,11 +14,10 @@ use Illuminate\Support\Facades\Storage;
 
 beforeEach(fn () => Storage::fake('local'));
 
-/** Dossier d'un avis terminé, dont la dernière modification date de $months mois. */
+/** Dossier d'un avis fini depuis $months mois. */
 function ancienDossier(int $months, S $status = S::NonRetenu, PostingStatus $posting = PostingStatus::Termine, array $attributes = []): Application
 {
-    $application = dossier(avis($posting), $status, ['first_name' => 'Hermann', 'last_name' => 'Gbaguidi', 'email' => 'hermann@exemple.bj', 'gender' => 'M', 'city' => 'Ouidah', 'motivation' => 'Texte personnel'] + $attributes);
-    $application->forceFill(['updated_at' => now()->subMonths($months)])->saveQuietly();
+    $application = dossier(avis($posting, ['ended_at' => $posting->isFinal() ? now()->subMonths($months) : null]), $status, ['first_name' => 'Hermann', 'last_name' => 'Gbaguidi', 'email' => 'hermann@exemple.bj', 'gender' => 'M', 'city' => 'Ouidah', 'motivation' => 'Texte personnel'] + $attributes);
 
     return $application;
 }

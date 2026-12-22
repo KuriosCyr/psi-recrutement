@@ -14,6 +14,7 @@ use App\Models\Department;
 use App\Models\JobPosting;
 use App\Models\Setting;
 use App\Services\PostingWorkflow;
+use App\Services\ReportService;
 use App\Services\ScoringRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -127,7 +128,7 @@ class JobPostingController extends Controller
     }
 
     /** Changement d'étape (publier, clôturer, ouvrir la présélection, etc.). */
-    public function transition(Request $request, JobPosting $posting, PostingWorkflow $workflow): RedirectResponse
+    public function transition(Request $request, JobPosting $posting, PostingWorkflow $workflow, ReportService $reports): RedirectResponse
     {
         Gate::authorize('manage', $posting);
         $data = $request->validate(['status' => ['required', Rule::enum(PostingStatus::class)]]);
@@ -135,7 +136,12 @@ class JobPostingController extends Controller
 
         $workflow->transition($posting, $to, $request->user());
 
-        return back()->with('success', "Avis passé à l'étape « {$to->label()} ».");
+        $message = "Avis passé à l'étape « {$to->label()} ».";
+        if ($to === PostingStatus::Annule && $waiting = $reports->awaitingReply($posting)->count()) {
+            $message .= " {$waiting} candidat(s) restent à prévenir : onglet « Synthèse et décision ».";
+        }
+
+        return back()->with('success', $message);
     }
 
     /** Questions propres à l'avis : on ne supprime jamais une question qui a déjà des réponses. */

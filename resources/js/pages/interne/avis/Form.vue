@@ -49,6 +49,20 @@ const settingLabels: Record<string, string> = {
     seuil_ecart: 'Écart à signaler (% du barème)',
 };
 const err = (key: string) => (form.errors as Record<string, string>)[key];
+/** Un seul poids saisi : l'autre sera son complément à 100, pas la valeur par défaut. */
+const hintFor = (key: string) => {
+    const others: Record<string, string> = {
+        poids_preselection: 'poids_epreuves',
+        poids_epreuves: 'poids_preselection',
+    };
+    const settings = form.settings as Record<string, unknown>;
+    const other = settings[others[key]];
+    const empty = (v: unknown) => v === null || v === undefined || v === '';
+
+    return empty(settings[key]) && !empty(other)
+        ? `Laissé vide : ${100 - Number(other)} (total 100 %)`
+        : `Par défaut : ${props.defaults[key]}`;
+};
 const addQuestion = () =>
     form.questions.push({
         label: '',
@@ -346,7 +360,7 @@ const submit = () =>
                         :id="key"
                         :key="key"
                         :label="label"
-                        :hint="`Par défaut : ${defaults[key]}`"
+                        :hint="hintFor(key)"
                         :error="err(`settings.${key}`)"
                     >
                         <input

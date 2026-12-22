@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import { reactive } from 'vue';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed, reactive } from 'vue';
 import Page from '@/components/app/Page.vue';
 import Pagination from '@/components/app/Pagination.vue';
 
@@ -18,6 +18,7 @@ const f = reactive({
     au: '',
     ...props.filters,
 });
+const isDrh = computed(() => (usePage().props.auth as any)?.user?.can?.drh);
 const search = () =>
     router.get(
         '/interne/admin/audit',
@@ -107,6 +108,16 @@ const reset = () => {
                 </button>
             </div>
         </form>
+        <p
+            v-if="logs.data.some((l: any) => l.masked)"
+            class="text-sm text-muted-foreground"
+        >
+            {{
+                isDrh
+                    ? "Le détail est masqué pour les avis en cours dont vous évaluez les candidats ou pour lesquels vous avez déclaré un conflit d'intérêts."
+                    : 'Le détail des actions liées aux recrutements est réservé au DRH.'
+            }}
+        </p>
         <div class="overflow-x-auto rounded-lg border">
             <table class="tableau">
                 <thead>
@@ -126,7 +137,13 @@ const reset = () => {
                         <td>
                             <code class="text-xs">{{ l.action }}</code>
                         </td>
-                        <td>{{ l.description }}</td>
+                        <td
+                            v-if="l.masked"
+                            class="text-muted-foreground italic"
+                        >
+                            Détail masqué
+                        </td>
+                        <td v-else>{{ l.description }}</td>
                         <td
                             class="max-w-xs text-xs break-words text-muted-foreground"
                         >

@@ -29,6 +29,7 @@ class JobPosting extends Model
             'closes_at' => 'datetime',
             'published_at' => 'datetime',
             'closed_at' => 'datetime',
+            'ended_at' => 'datetime',
             'alerts_sent_at' => 'datetime',
             'grid_locked_at' => 'datetime',
             'rules_locked_at' => 'datetime',
@@ -109,6 +110,12 @@ class JobPosting extends Model
 
     public function setting(string $key): float
     {
+        // Avis enregistré avec un seul poids : l'autre est son complément à 100.
+        $other = ['poids_preselection' => 'poids_epreuves', 'poids_epreuves' => 'poids_preselection'][$key] ?? null;
+        if ($other !== null && ! isset($this->settings[$key]) && isset($this->settings[$other])) {
+            return 100 - (float) $this->settings[$other];
+        }
+
         return (float) ($this->settings[$key] ?? Setting::get($key));
     }
 

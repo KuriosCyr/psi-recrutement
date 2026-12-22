@@ -56,6 +56,12 @@ class EmailTemplates
                 'body' => "Bonjour {{ prenom }},\n\nNous vous remercions pour votre candidature au poste **{{ poste }}**.\n\nAprès examen attentif, nous sommes au regret de vous informer qu'elle n'a pas été retenue.\n\nNous vous souhaitons pleine réussite dans vos recherches et vous invitons à consulter nos prochains avis.\n\nCordialement,\nLes Ressources humaines",
                 'variables' => ['prenom', 'nom', 'poste', 'reference'],
             ],
+            'avis_annule' => [
+                'name' => 'Réponse : recrutement annulé',
+                'subject' => 'Recrutement annulé — {{ poste }}',
+                'body' => "Bonjour {{ prenom }},\n\nVous avez postulé au poste **{{ poste }}** ({{ reference }}).\n\nCe recrutement est annulé. Votre candidature est donc close, et toute convocation à une épreuve à venir est sans objet.\n\nCette annulation ne porte pas sur la qualité de votre dossier. Vous pouvez postuler à nos prochains avis.\n\nNous vous remercions de votre intérêt.\n\nCordialement,\nLes Ressources humaines",
+                'variables' => ['prenom', 'nom', 'poste', 'reference'],
+            ],
             'relance_evaluateur' => [
                 'name' => 'Relance d\'un membre de comité en retard',
                 'subject' => 'Évaluations en attente — {{ poste }}',

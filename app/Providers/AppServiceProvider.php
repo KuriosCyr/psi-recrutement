@@ -53,6 +53,7 @@ class AppServiceProvider extends ServiceProvider
     {
         Gate::define('admin', fn (User $user) => $user->isAdmin());
         Gate::define('hr', fn (User $user) => $user->isHr());
+        Gate::define('audit', fn (User $user) => $user->isAdmin() || $user->isDrh());
         Gate::define('drh', fn (User $user) => $user->isDrh());
     }
 

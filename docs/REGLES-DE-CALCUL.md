@@ -124,5 +124,5 @@ Le cahier des charges ne tranchait pas ces points. Un choix raisonnable a été 
 | 6 | Un seul évaluateur a noté un critère | Sa note sert de moyenne ; mais aucune proposition n'est faite tant que tous les membres attendus n'ont pas noté |
 | 7 | Écart important entre évaluateurs | Signalé, sans bloquer la validation |
 | 8 | Liste de réserve | Classée automatiquement dans l'ordre du classement final ; les ex aequo sont départagés par ordre alphabétique — **à revoir si vous voulez un autre critère** |
-| 9 | Les deux poids (présélection, épreuves) | Doivent faire 100 % ; contrôlé à la saisie |
+| 9 | Les deux poids (présélection, épreuves) | Doivent faire 100 % ; si un seul est saisi, l'autre est son complément |
 | 10 | Candidat non classable (sous un seuil) | Peut quand même recevoir une décision manuelle (le RH garde la main), mais apparaît « NC » dans le rapport |

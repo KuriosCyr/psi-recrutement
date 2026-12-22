@@ -29,8 +29,9 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
             <h2>Combien de temps ?</h2>
             <p>
                 Les dossiers non retenus sont rendus anonymes automatiquement
-                après la durée fixée par PSI Bénin (24 mois par défaut). Le
-                dossier d'un candidat recruté rejoint son dossier du personnel.
+                après la durée fixée par PSI Bénin (24 mois par défaut) à
+                compter de la fin du recrutement. Le dossier d'un candidat
+                recruté rejoint son dossier du personnel.
             </p>
             <h2>Vos droits</h2>
             <ul>

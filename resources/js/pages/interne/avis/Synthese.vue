@@ -67,9 +67,17 @@ const testCell = (row: any, id: number) =>
             v-if="can.notify || pendingNotifications"
             class="carte flex flex-wrap items-center justify-between gap-2"
         >
-            <p class="text-sm">
+            <p v-if="!pendingNotifications" class="text-sm">
+                Tous les candidats concernés ont reçu une réponse.
+            </p>
+            <p v-else class="text-sm">
                 {{ pendingNotifications }} candidat(s) n'ont pas encore reçu de
-                réponse (retenu, réserve ou regret).
+                réponse
+                {{
+                    posting.status === 'annule'
+                        ? "(ils recevront l'annonce de l'annulation)"
+                        : '(retenu, réserve ou regret)'
+                }}.
             </p>
             <button
                 v-if="can.notify && pendingNotifications"
@@ -79,7 +87,7 @@ const testCell = (row: any, id: number) =>
             >
                 Envoyer les réponses aux candidats
             </button>
-            <p v-else-if="!can.notify" class="text-sm text-muted-foreground">
+            <p v-if="!can.notify" class="text-sm text-muted-foreground">
                 Les réponses partent après la validation du rapport final par le
                 DRH.
             </p>

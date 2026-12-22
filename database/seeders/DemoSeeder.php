@@ -40,6 +40,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 /**
  * Jeu de démonstration : données entièrement fictives (noms, villes et numéros béninois vraisemblables).
@@ -57,8 +58,19 @@ class DemoSeeder extends Seeder
 
     private ApplicationStateMachine $machine;
 
+    /** Mot de passe haché, commun à tous les comptes de démonstration. */
+    private string $password;
+
     public function run(): void
     {
+        if (app()->isProduction()) {
+            throw new RuntimeException('Le jeu de démonstration crée des comptes fictifs : il est interdit en production. Lancez : php artisan db:seed --class=InitialSeeder');
+        }
+        // « password » seulement sur un poste de développement. Sur un serveur de démonstration, un mot de passe tiré au hasard.
+        $plain = app()->environment('local', 'testing') ? 'password' : Str::password(16, symbols: false);
+        $this->password = Hash::make($plain);
+        $this->command?->warn("Mot de passe des comptes de démonstration : {$plain}");
+
         mt_srand(2026);
         Mail::fake(); // Aucun e-mail réel pendant le chargement de la démo.
         $this->machine = app(ApplicationStateMachine::class);
@@ -103,7 +115,7 @@ class DemoSeeder extends Seeder
         ];
         foreach ($accounts as $key => [$name, $role, $title, $department]) {
             $this->staff[$key] = User::query()->create([
-                'name' => $name, 'email' => "{$key}@psi-benin.test", 'password' => Hash::make('password'), 'email_verified_at' => now(),
+                'name' => $name, 'email' => "{$key}@psi-benin.test", 'password' => $this->password, 'email_verified_at' => now(),
                 'role' => $role, 'job_title' => $title, 'department_id' => $departments[$department]->id, 'is_active' => true,
             ]);
         }
@@ -135,7 +147,7 @@ class DemoSeeder extends Seeder
     {
         $candidate = Candidate::query()->create([
             ...collect($p)->except(['candidate'])->all(),
-            'password' => Hash::make('password'), 'email_verified_at' => now(), 'consent_at' => now()->subDays(mt_rand(5, 90)), 'consent_version' => '2026-01',
+            'password' => $this->password, 'email_verified_at' => now(), 'consent_at' => now()->subDays(mt_rand(5, 90)), 'consent_version' => '2026-01',
         ]);
         [$degree, $field] = Benin::pick(Benin::DIPLOMES);
         $candidate->educations()->create(['degree' => $degree, 'field' => $field, 'institution' => Benin::pick(Benin::ECOLES), 'year' => mt_rand(2008, 2023)]);

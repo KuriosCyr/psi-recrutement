@@ -15,6 +15,7 @@ use App\Models\TestParticipation;
 use App\Models\User;
 use App\Services\Scoring\PostingScoreService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -22,6 +23,14 @@ use Illuminate\Support\Facades\Storage;
 /** Rapport final (PV de recrutement) : généré depuis les données, versionné, figé, validé par le DRH. */
 class ReportService
 {
+    /** Modèle d'e-mail envoyé selon la décision. */
+    private const REPLIES = [
+        ApplicationStatus::Retenu->value => 'decision_retenu',
+        ApplicationStatus::Reserve->value => 'decision_reserve',
+        ApplicationStatus::NonRetenu->value => 'decision_regret',
+        ApplicationStatus::Ecarte->value => 'decision_regret',
+    ];
+
     public function __construct(private PostingScoreService $scores, private PostingWorkflow $workflow) {}
 
     /** Chaque génération crée une nouvelle version et fige le classement dans un instantané. */
@@ -73,24 +82,28 @@ class ReportService
     }
 
     /**
-     * Réponses aux candidats après décision : retenu, liste de réserve, regret.
+     * Candidats qui attendent encore une réponse : ceux qui ont une décision ou, si l'avis est annulé, tous.
+     */
+    public function awaitingReply(JobPosting $posting): HasMany
+    {
+        return $posting->applications()
+            ->when($posting->status !== PostingStatus::Annule, fn ($q) => $q->whereIn('status', array_keys(self::REPLIES)))
+            ->whereNull('decision_notified_at')->whereNull('withdrawn_at')->whereNull('anonymized_at')->where('status', '!=', ApplicationStatus::Desiste);
+    }
+
+    /**
+     * Réponses aux candidats après décision (retenu, liste de réserve, regret) ou après annulation de l'avis.
      * Chaque candidat n'est notifié qu'une fois. Retourne le nombre d'e-mails mis en file.
      */
     public function notifyDecisions(JobPosting $posting): int
     {
-        if ($posting->status !== PostingStatus::Termine) {
-            throw new BusinessRuleException('Les réponses aux candidats s\'envoient après la validation du rapport final par le DRH.');
+        if (! $posting->isFrozen()) {
+            throw new BusinessRuleException('Les réponses aux candidats s\'envoient après la validation du rapport final par le DRH, ou après l\'annulation de l\'avis.');
         }
-        $templates = [
-            ApplicationStatus::Retenu->value => 'decision_retenu',
-            ApplicationStatus::Reserve->value => 'decision_reserve',
-            ApplicationStatus::NonRetenu->value => 'decision_regret',
-            ApplicationStatus::Ecarte->value => 'decision_regret',
-        ];
+        $cancelled = $posting->status === PostingStatus::Annule;
         $sent = 0;
-        $applications = $posting->applications()->whereIn('status', array_keys($templates))->whereNull('decision_notified_at')->whereNull('withdrawn_at')->whereNull('anonymized_at')->get();
-        foreach ($applications as $application) {
-            $ok = Notifier::send($application->email, $templates[$application->status->value], [
+        foreach ($this->awaitingReply($posting)->get() as $application) {
+            $ok = Notifier::send($application->email, $cancelled ? 'avis_annule' : self::REPLIES[$application->status->value], [
                 'prenom' => $application->first_name, 'nom' => $application->last_name, 'poste' => $posting->title, 'reference' => $posting->reference,
             ]);
             // Sans adresse e-mail (dossier papier), le RH prévient le candidat autrement ; le dossier reste « à notifier ».

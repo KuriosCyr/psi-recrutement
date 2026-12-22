@@ -73,7 +73,8 @@ class TestService
     {
         $sent = 0;
         $participations = TestParticipation::query()->whereNotNull('convoked_at')->whereNull('reminder_sent_at')
-            ->whereHas('test', fn ($q) => $q->whereBetween('scheduled_at', [now()->addDay()->startOfDay(), now()->addDay()->endOfDay()]))
+            ->whereHas('test', fn ($q) => $q->whereBetween('scheduled_at', [now()->addDay()->startOfDay(), now()->addDay()->endOfDay()])
+                ->whereHas('posting', fn ($p) => $p->whereNotIn('status', [PostingStatus::Termine, PostingStatus::Annule])))
             ->whereHas('application', fn ($q) => $q->where('status', ApplicationStatus::Convoque))
             ->with(['test.posting', 'application'])->get();
 

@@ -38,7 +38,7 @@ Répartition des 300 tests Pest : règles de calcul (48) ; statuts, machine à �
 | 6. Épreuves | Fait | Test écrit, pratique, entretien, QCM ; convocations (gabarit modifiable), rappel la veille, émargement PDF, notes en masse, absences, grille d'entretien par membre avec moyenne, banque de questions et QCM chronométré à tentative unique |
 | 7. Synthèse, décision, rapport | Fait | Service de calcul isolé et testé, règles paramétrables par avis, machine à états journalisée, PV PDF versionné et figé, validation DRH qui clôt l'avis, e-mails de réponse, export SIRH JSON (avec pièces) et Excel |
 | 8. Pilotage | Fait | Avis par étape, délai moyen, candidatures par avis et par source, taux de femmes par étape, évaluations en retard, export Excel |
-| 9. Administration | Fait | Utilisateurs et rôles, modèles d'e-mails, paramètres, journal d'audit filtrable, anonymisation planifiée (N mois, 24 par défaut) |
+| 9. Administration | Fait | Utilisateurs et rôles, modèles d'e-mails, paramètres, journal d'audit filtrable (le détail des recrutements est réservé au DRH), anonymisation planifiée (N mois, 24 par défaut) |
 
 Exigences transverses : policies ou contrôle de rôle sur toutes les routes internes (un test parcourt la table des routes), CSRF, limitation de débit sur l'inscription, la connexion, la candidature et les téléversements, piège à robots, aucun fichier candidat sous `public/`, aucun secret dans le dépôt, en-têtes de sécurité, français partout, logo et couleurs de PSI Bénin.
 
@@ -114,14 +114,14 @@ Les choix de calcul sont listés dans `docs/REGLES-DE-CALCUL.md` (10 points). S'
 
 | # | Sujet | Choix actuel | Pourquoi c'est à vous de décider |
 |---|---|---|---|
-| 1 | Rôle Admin | Gère comptes, paramètres et journal, mais **ne voit aucun dossier candidat** | Moindre privilège ; mais un admin peut se donner un autre rôle, et c'est tracé |
+| 1 | Rôle Admin | Gère comptes, paramètres et journal, mais **ne voit aucun dossier candidat** ; dans le journal, le détail des actions de recrutement lui est masqué | Moindre privilège ; mais un admin peut se donner un autre rôle, et c'est tracé |
 | 2 | Manager | Ne voit que ses demandes, et les dossiers des avis où il siège au comité | Un manager peut vouloir suivre « son » recrutement sans siéger |
 | 3 | Observateur | Voit les dossiers, ne note pas, ne déclare pas de conflit | |
 | 4 | Conflit d'intérêts | Personne ne lève son propre conflit, RH et DRH compris ; un autre RH le fait, avec motif | Il faut au moins deux personnes RH/DRH, dont un DRH qui n'évalue pas |
 | 5 | Écart important entre évaluateurs | Signalé, ne bloque pas | Voulez-vous une discussion obligatoire avant validation ? |
 | 6 | Statut vu par le candidat | « En cours d'examen » jusqu'à la notification finale, même s'il est écarté tôt | Prévenir plus tôt les écartés est plus respectueux, mais fige la décision |
-| 7 | Réponses aux candidats | Envoyées à la validation du rapport si le DRH laisse la case cochée | Relisez les trois modèles avant le premier envoi |
-| 8 | Durée de conservation | 24 mois, sur les avis terminés ou annulés ; la liste de réserve est anonymisée aussi | Durée et périmètre à confirmer avec l'APDP |
+| 7 | Réponses aux candidats | Envoyées à la validation du rapport si le DRH laisse la case cochée ; sur un avis annulé, un RH les envoie depuis la synthèse | Relisez les quatre modèles avant le premier envoi |
+| 8 | Durée de conservation | 24 mois à partir de la fin de l'avis (rapport validé ou annulation) ; la liste de réserve est anonymisée aussi | Durée et périmètre à confirmer avec l'APDP |
 | 9 | Noms dans le PV | Conservés sans limite | Archive nécessaire ou donnée à purger ? |
 | 10 | Suppression de compte par un candidat | Désistement et anonymisation immédiate de ses dossiers ; un dossier « retenu » est conservé | |
 | 11 | Genre | Facultatif, « non précisé » accepté, utilisé seulement pour les statistiques | Les taux de femmes sont donc calculés sur des données partielles |

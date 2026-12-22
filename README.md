@@ -49,7 +49,7 @@ nano .env            # APP_URL, DB_*, MAIL_*, MICROSOFT_* (voir plus bas)
 mysql -u root -p -e "CREATE DATABASE psi_recrutement CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 php artisan migrate --force
 
-# 5a. Démonstration (données fictives, comptes ci-dessous)
+# 5a. Démonstration (données fictives, section 4 ; refusée si APP_ENV=production)
 php artisan db:seed --force
 # 5b. OU mise en service réelle (aucune donnée fictive, crée le premier administrateur)
 php artisan db:seed --class=InitialSeeder --force
@@ -111,7 +111,13 @@ php artisan db:seed
 
 ## 4. Comptes de démonstration
 
-Créés par `php artisan db:seed`. **Mot de passe pour tous : `password`.** Ces comptes n'existent que dans le jeu de démonstration : ne les chargez jamais en production.
+Créés par `php artisan db:seed`. Le mot de passe, commun à tous, s'affiche à la fin de la commande :
+
+- `APP_ENV=local` : **`password`** ;
+- autre valeur (par exemple `staging`, pour une démonstration en ligne) : mot de passe tiré au hasard ;
+- `APP_ENV=production` : la démonstration est refusée, et `db:seed` lance la mise en service réelle.
+
+Sur un serveur accessible en ligne, ne laissez donc jamais `APP_ENV=local`.
 
 | Rôle | Adresse | Où se connecter |
 |---|---|---|

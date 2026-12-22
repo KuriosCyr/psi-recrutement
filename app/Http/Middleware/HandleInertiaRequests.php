@@ -31,6 +31,7 @@ class HandleInertiaRequests extends Middleware
                     'role_label' => $user->role->label(),
                     'can' => [
                         'admin' => $user->isAdmin(),
+                        'audit' => $user->can('audit'),
                         'hr' => $user->isHr(),
                         'drh' => $user->isDrh(),
                         'requests' => $user->isHr() || $user->role->value === 'manager',

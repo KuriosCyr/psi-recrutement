@@ -69,6 +69,12 @@ class SavePostingRequest extends FormRequest
     {
         $data = $this->safe()->except(['questions', 'settings', 'rules_reason']);
         $settings = array_filter($this->validated('settings') ?? [], fn ($v) => $v !== null && $v !== '');
+        // Un seul poids saisi : l'autre est son complément, pour que le total fasse toujours 100 %.
+        foreach (['poids_preselection' => 'poids_epreuves', 'poids_epreuves' => 'poids_preselection'] as $given => $other) {
+            if (isset($settings[$given]) && ! isset($settings[$other])) {
+                $settings[$other] = 100 - $settings[$given];
+            }
+        }
         $data['settings'] = $settings ? array_map('floatval', $settings) : null;
 
         return $data;

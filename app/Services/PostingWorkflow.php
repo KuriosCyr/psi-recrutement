@@ -101,6 +101,7 @@ class PostingWorkflow
             match ($to) {
                 PostingStatus::Publie => $posting->published_at ??= now(),
                 PostingStatus::Cloture => $posting->closed_at = now(),
+                PostingStatus::Termine, PostingStatus::Annule => $posting->ended_at = now(),
                 default => null,
             };
             $posting->save();

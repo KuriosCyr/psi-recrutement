@@ -22,7 +22,9 @@ const actionLabels: Record<string, string> = {
 const go = (status: string) => {
     if (
         status === 'annule' &&
-        !confirm('Annuler cet avis ? Cette action est définitive.')
+        !confirm(
+            'Annuler cet avis ? Cette action est définitive. Vous pourrez ensuite prévenir les candidats depuis la synthèse.',
+        )
     ) {
         return;
     }

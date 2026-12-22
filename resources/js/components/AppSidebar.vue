@@ -98,6 +98,9 @@ const items = computed<NavItem[]>(() => {
             href: '/interne/admin/parametres',
             icon: Settings,
         });
+    }
+
+    if (can.value.audit) {
         list.push({
             title: "Journal d'audit",
             href: '/interne/admin/audit',
