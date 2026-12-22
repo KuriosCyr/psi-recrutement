@@ -4,10 +4,13 @@ use App\Http\Controllers\Internal\ApplicationController;
 use App\Http\Controllers\Internal\CommitteeController;
 use App\Http\Controllers\Internal\DocumentController;
 use App\Http\Controllers\Internal\EvaluationController;
+use App\Http\Controllers\Internal\InterviewController;
 use App\Http\Controllers\Internal\JobPostingController;
 use App\Http\Controllers\Internal\MicrosoftController;
+use App\Http\Controllers\Internal\QcmQuestionController;
 use App\Http\Controllers\Internal\RecruitmentRequestController;
 use App\Http\Controllers\Internal\ScreeningController;
+use App\Http\Controllers\Internal\TestController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -64,5 +67,23 @@ Route::prefix('interne')->group(function () {
         Route::post('avis/{posting}/evaluation/conflits', [EvaluationController::class, 'declare'])->name('evaluations.declare');
         Route::get('evaluation/{application}', [EvaluationController::class, 'show'])->name('evaluations.show');
         Route::post('evaluation/{application}', [EvaluationController::class, 'store'])->name('evaluations.store');
+
+        // 6. Épreuves (RH)
+        Route::get('avis/{posting}/epreuves', [TestController::class, 'index'])->name('epreuves.index');
+        Route::post('avis/{posting}/epreuves', [TestController::class, 'store'])->name('epreuves.store');
+        Route::get('epreuves/{test}', [TestController::class, 'show'])->name('epreuves.show');
+        Route::put('epreuves/{test}', [TestController::class, 'update'])->name('epreuves.update');
+        Route::delete('epreuves/{test}', [TestController::class, 'destroy'])->name('epreuves.destroy');
+        Route::post('epreuves/{test}/convocations', [TestController::class, 'convoke'])->name('epreuves.convoke');
+        Route::put('epreuves/{test}/notes', [TestController::class, 'saveResults'])->name('epreuves.results');
+        Route::get('epreuves/{test}/emargement', [TestController::class, 'attendance'])->name('epreuves.attendance');
+        Route::put('epreuves/{test}/questions', [TestController::class, 'saveInterviewQuestions'])->name('epreuves.questions');
+        Route::put('epreuves/{test}/qcm', [TestController::class, 'saveQcm'])->name('epreuves.qcm');
+        Route::resource('qcm-questions', QcmQuestionController::class)->only(['index', 'store', 'update', 'destroy'])->parameters(['qcm-questions' => 'question']);
+
+        // 6 bis. Grilles d'entretien (membres du comité)
+        Route::get('avis/{posting}/entretiens', [InterviewController::class, 'index'])->name('entretiens.index');
+        Route::get('epreuves/{test}/entretien/{application}', [InterviewController::class, 'show'])->name('entretiens.show');
+        Route::post('epreuves/{test}/entretien/{application}', [InterviewController::class, 'store'])->name('entretiens.store');
     });
 });

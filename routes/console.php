@@ -13,3 +13,4 @@ use Illuminate\Support\Facades\Schedule;
 Schedule::command('recrutement:cloturer-avis')->hourly()->withoutOverlapping();
 Schedule::command('recrutement:envoyer-alertes')->hourly()->withoutOverlapping();
 Schedule::command('recrutement:relancer-evaluateurs')->dailyAt('09:00');
+Schedule::command('recrutement:rappels-convocations')->dailyAt('08:00');
