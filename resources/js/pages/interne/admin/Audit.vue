@@ -1,0 +1,41 @@
+<script setup lang="ts">
+import { router } from '@inertiajs/vue3';
+import { reactive } from 'vue';
+import Page from '@/components/app/Page.vue';
+import Pagination from '@/components/app/Pagination.vue';
+
+const props = defineProps<{ logs: any; families: string[]; users: { id: number; name: string }[]; filters: Record<string, string> }>();
+const f = reactive({ q: '', action: '', user_id: '', du: '', au: '', ...props.filters });
+const search = () => router.get('/interne/admin/audit', Object.fromEntries(Object.entries(f).filter(([, v]) => v !== '' && v !== null)), { preserveState: true });
+const reset = () => {
+    Object.assign(f, { q: '', action: '', user_id: '', du: '', au: '' });
+    search();
+};
+</script>
+
+<template>
+    <Page title="Journal d'audit" subtitle="Qui a fait quoi, sur quoi, quand. Le journal ne peut pas être modifié depuis l'application.">
+        <form class="grid gap-2 sm:grid-cols-2 lg:grid-cols-6" role="search" @submit.prevent="search">
+            <div class="lg:col-span-2"><label for="q" class="sr-only">Rechercher</label><input id="q" v-model="f.q" type="search" class="champ" placeholder="Texte ou nom de l'acteur" /></div>
+            <div><label for="action" class="sr-only">Type d'action</label><select id="action" v-model="f.action" class="champ" @change="search"><option value="">Toutes les actions</option><option v-for="a in families" :key="a" :value="a">{{ a }}</option></select></div>
+            <div><label for="user" class="sr-only">Utilisateur</label><select id="user" v-model="f.user_id" class="champ" @change="search"><option value="">Tous les utilisateurs</option><option v-for="u in users" :key="u.id" :value="u.id">{{ u.name }}</option></select></div>
+            <div><label for="du" class="sr-only">Du</label><input id="du" v-model="f.du" type="date" class="champ" aria-label="Du" /></div>
+            <div><label for="au" class="sr-only">Au</label><input id="au" v-model="f.au" type="date" class="champ" aria-label="Au" /></div>
+            <div class="flex gap-2 lg:col-span-6"><button type="submit" class="btn-secondaire">Filtrer</button><button type="button" class="btn-secondaire" @click="reset">Effacer</button></div>
+        </form>
+        <div class="overflow-x-auto rounded-lg border">
+            <table class="tableau">
+                <thead><tr><th>Date</th><th>Acteur</th><th>Action</th><th>Description</th><th>Détails</th><th>Adresse IP</th></tr></thead>
+                <tbody>
+                    <tr v-for="l in logs.data" :key="l.id">
+                        <td class="whitespace-nowrap">{{ l.at }}</td><td>{{ l.actor }}</td><td><code class="text-xs">{{ l.action }}</code></td><td>{{ l.description }}</td>
+                        <td class="max-w-xs text-xs break-words text-muted-foreground">{{ l.properties ? JSON.stringify(l.properties) : '' }}</td><td class="text-xs">{{ l.ip }}</td>
+                    </tr>
+                    <tr v-if="!logs.data.length"><td colspan="6" class="py-6 text-center text-muted-foreground">Aucune entrée.</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="text-sm text-muted-foreground">{{ logs.total }} entrée(s)</p>
+        <Pagination :links="logs.links" />
+    </Page>
+</template>

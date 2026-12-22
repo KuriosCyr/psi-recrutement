@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Internal\Admin\SettingsController;
+use App\Http\Controllers\Internal\Admin\UserController;
 use App\Http\Controllers\Internal\ApplicationController;
 use App\Http\Controllers\Internal\CommitteeController;
+use App\Http\Controllers\Internal\DashboardController;
 use App\Http\Controllers\Internal\DocumentController;
 use App\Http\Controllers\Internal\EvaluationController;
 use App\Http\Controllers\Internal\InterviewController;
@@ -30,7 +33,23 @@ Route::prefix('interne')->group(function () {
     });
 
     Route::middleware(['auth:web', 'staff'])->group(function () {
-        Route::inertia('tableau-de-bord', 'Dashboard')->name('dashboard');
+        Route::get('tableau-de-bord', [DashboardController::class, 'index'])->name('dashboard');
+
+        // 8. Pilotage (RH/DRH)
+        Route::get('pilotage', [DashboardController::class, 'pilotage'])->name('pilotage');
+        Route::get('pilotage/export', [DashboardController::class, 'export'])->name('pilotage.export');
+
+        // 9. Administration
+        Route::prefix('admin')->name('admin.')->middleware('can:admin')->group(function () {
+            Route::get('utilisateurs', [UserController::class, 'index'])->name('users.index');
+            Route::post('utilisateurs', [UserController::class, 'store'])->name('users.store');
+            Route::put('utilisateurs/{user}', [UserController::class, 'update'])->name('users.update');
+            Route::get('gabarits', [SettingsController::class, 'templates'])->name('templates');
+            Route::put('gabarits/{template}', [SettingsController::class, 'updateTemplate'])->name('templates.update');
+            Route::get('parametres', [SettingsController::class, 'settings'])->name('settings');
+            Route::put('parametres', [SettingsController::class, 'updateSettings'])->name('settings.update');
+            Route::get('audit', [SettingsController::class, 'audit'])->name('audit');
+        });
 
         // 1. Demandes de recrutement
         Route::resource('demandes', RecruitmentRequestController::class)->except('destroy');
