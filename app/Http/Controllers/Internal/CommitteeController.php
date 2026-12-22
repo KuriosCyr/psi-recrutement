@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Internal;
 
 use App\Enums\CommitteeRole;
 use App\Enums\CriterionType;
+use App\Enums\Role;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Internal\SaveGridRequest;
@@ -61,10 +62,23 @@ class CommitteeController extends Controller
         if ($data['role'] === CommitteeRole::President->value && $posting->committeeMembers()->where('role', CommitteeRole::President)->exists()) {
             throw new BusinessRuleException('Le comité a déjà un président.');
         }
+        $newMember = User::query()->findOrFail($data['user_id']);
+        if ($newMember->isDrh() && $data['role'] !== CommitteeRole::Observateur->value && ! $this->anotherDrhIsFree($posting, $newMember)) {
+            throw new BusinessRuleException('Un évaluateur ne peut pas valider le rapport final, et aucun autre DRH n\'est disponible pour cet avis. Ajoutez cette personne comme observateur.');
+        }
         $member = $posting->committeeMembers()->create($data);
         AuditLog::record('comite.ajout', $posting, "{$member->user->name} ajouté au comité de {$posting->reference} ({$member->role->label()})");
 
-        return back()->with('success', 'Membre ajouté au comité.');
+        // Un RH qui s'ajoute comme évaluateur perd la gestion de l'avis : cette page ne lui est plus ouverte.
+        return $request->user()->fresh()->can('view', $posting)
+            ? back()->with('success', 'Membre ajouté au comité.')
+            : redirect()->route('avis.index')->with('success', "Vous évaluez désormais les candidats de {$posting->reference} : un autre RH en assure la gestion.");
+    }
+
+    private function anotherDrhIsFree(JobPosting $posting, User $except): bool
+    {
+        return User::query()->where('role', Role::Drh)->where('is_active', true)->whereKeyNot($except->id)->get()
+            ->contains(fn (User $drh) => $drh->handles($posting));
     }
 
     public function destroyMember(JobPosting $posting, CommitteeMember $member): RedirectResponse

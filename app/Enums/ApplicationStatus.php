@@ -41,7 +41,7 @@ enum ApplicationStatus: string
             self::Recue => [self::EnExamen, self::Ecarte, self::Desiste],
             self::EnExamen => [self::Preselectionne, self::Ecarte, self::Desiste],
             self::Ecarte => [self::EnExamen],
-            self::Preselectionne => [self::Convoque, self::EnExamen, self::NonRetenu, self::Desiste],
+            self::Preselectionne => [self::Convoque, self::Retenu, self::Reserve, self::EnExamen, self::NonRetenu, self::Desiste],
             self::Convoque => [self::Retenu, self::Reserve, self::NonRetenu, self::Desiste],
             self::Retenu => [self::Reserve, self::NonRetenu, self::Desiste],
             self::Reserve => [self::Retenu, self::NonRetenu, self::Desiste],

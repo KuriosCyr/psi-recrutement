@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 /** Épreuves : convocations, rappels, saisie des notes, grille d'entretien. */
 class TestService
 {
-    public function __construct(private ApplicationStateMachine $machine) {}
+    public function __construct(private ApplicationStateMachine $machine, private ScoringRules $rules) {}
 
     /**
      * Convoque des candidats présélectionnés à une épreuve et leur envoie l'e-mail de convocation.
@@ -112,6 +112,9 @@ class TestService
             }
             $participation->update($attributes);
             $saved++;
+            if ($participation->absent || $participation->score !== null) {
+                $this->rules->lock($test->posting);
+            }
         }
         AuditLog::record('epreuve.notes', $test, "Notes de « {$test->title} » enregistrées pour {$saved} candidat(s)");
 
@@ -151,7 +154,19 @@ class TestService
                 );
             }
             $participation->update(['score' => $this->interviewAverage($test, $application)]);
+            $this->rules->lock($test->posting);
         });
+    }
+
+    /** Recalcule les notes d'entretien d'un candidat, par exemple après le retrait des notes d'un membre en conflit. */
+    public function refreshInterviewScores(Application $application): void
+    {
+        $participations = TestParticipation::query()->where('application_id', $application->id)->where('absent', false)
+            ->whereHas('test', fn ($q) => $q->where('type', TestType::Entretien)->whereHas('interviewQuestions'))->with('test')->get();
+
+        foreach ($participations as $participation) {
+            $participation->update(['score' => $this->interviewAverage($participation->test, $application)]);
+        }
     }
 
     /** Moyenne des membres, ramenée au barème de l'épreuve. Les membres en conflit ne comptent pas. */

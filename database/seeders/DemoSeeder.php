@@ -28,6 +28,7 @@ use App\Services\ApplicationStateMachine;
 use App\Services\DecisionService;
 use App\Services\ReportService;
 use App\Services\Scoring\PostingScoreService;
+use App\Services\ScoringRules;
 use App\Services\TestService;
 use App\Support\EmailTemplates;
 use Barryvdh\DomPDF\Facade\Pdf;
@@ -253,6 +254,7 @@ class DemoSeeder extends Seeder
                 'score' => $c->type->value === 'note' ? round(max(0, min(1, $level + $noise)) * $c->max_score * 2) / 2 : null,
             ]);
         }
+        app(ScoringRules::class)->lock($application->posting);
         $application->posting->grid_locked_at ??= now()->subDays(2);
         $application->posting->save();
     }
@@ -387,11 +389,11 @@ class DemoSeeder extends Seeder
         ]);
         $writtenScores = [15.5, 12, 7, 14, 16.5, 11];
         foreach ($shortlisted as $i => $application) {
-            $this->move($application, S::Convoque, 'Convocation aux épreuves');
             $participation = TestParticipation::query()->create(['test_id' => $qcm->id, 'application_id' => $application->id, 'convoked_at' => now()->subDays(8), 'qcm_token' => Str::random(48), 'score' => [15, 20, 10, 15, 20, 5][$i % 6]]);
             $participation->attempt()->create(['started_at' => now()->subDays(6), 'deadline_at' => now()->subDays(6)->addMinutes(20), 'submitted_at' => now()->subDays(6)->addMinutes(mt_rand(8, 19)), 'answers' => [], 'score' => $participation->score]);
             TestParticipation::query()->create(['test_id' => $written->id, 'application_id' => $application->id, 'convoked_at' => now()->subDays(8), 'reminder_sent_at' => now()->subDays(4), 'score' => $writtenScores[$i % 6], 'entered_by' => $this->staff['rh']->id]);
             TestParticipation::query()->create(['test_id' => $interview->id, 'application_id' => $application->id, 'convoked_at' => now()->subDays(2)]);
+            $this->move($application, S::Convoque, 'Convocation aux épreuves');
         }
     }
 
@@ -417,7 +419,7 @@ class DemoSeeder extends Seeder
             'summary' => 'Gestion des stocks, des approvisionnements et du parc de véhicules du bureau de Cotonou.',
             'description' => "Le ou la titulaire organise la chaîne d'approvisionnement du bureau.\n\n- Gérer les stocks de produits de santé et de consommables\n- Organiser les livraisons vers les antennes\n- Suivre l'entretien du parc de véhicules\n- Tenir les inventaires",
         ], $departments['Logistique et approvisionnement'], PostingStatus::Deliberation, 95, -70);
-        $members = $this->committee($posting, ['comite3', 'rh', 'comite2']);
+        $members = $this->committee($posting, ['comite3', 'comite4', 'comite2']);
         $shortlisted = $this->screen($posting, array_map(fn () => $this->apply($posting, mt_rand(72, 93)), range(1, 12)), $members, $this->grid($posting), [0.8, 0.9, 0.3, 0.68, 0.74, 0.5, 0.62, 0.2, 0.86, 0.42, 0.71, 0.56]);
         $this->evaluate($posting, $shortlisted, $members, [[14, 15], [17, 18], [11, 12], [13, 16], [15, 14], [null, 12], [16, 17]], daysAgo: 40, absentIndex: 5);
         $shortlisted[4]->refresh()->setRelation('posting', $posting);
@@ -453,9 +455,9 @@ class DemoSeeder extends Seeder
 
         foreach ($shortlisted as $i => $application) {
             [$w, $target] = $scores[$i % count($scores)];
-            $this->move($application, S::Convoque, 'Convocation aux épreuves');
             TestParticipation::query()->create(['test_id' => $written->id, 'application_id' => $application->id, 'convoked_at' => now()->subDays($daysAgo + 5), 'reminder_sent_at' => now()->subDays($daysAgo + 1), 'score' => $i === $absentIndex ? null : $w, 'absent' => $i === $absentIndex, 'entered_by' => $this->staff['rh']->id]);
             $participation = TestParticipation::query()->create(['test_id' => $interview->id, 'application_id' => $application->id, 'convoked_at' => now()->subDays($daysAgo + 5)]);
+            $this->move($application, S::Convoque, 'Convocation aux épreuves');
             foreach ($members as $member) {
                 foreach ($questions as $q) {
                     InterviewScore::query()->create(['interview_question_id' => $q->id, 'application_id' => $application->id, 'user_id' => $member->id, 'score' => round(max(0, min(1, $target / 20 + mt_rand(-8, 8) / 100)) * $q->max_score * 2) / 2]);

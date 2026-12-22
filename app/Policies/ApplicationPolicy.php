@@ -10,11 +10,11 @@ class ApplicationPolicy
     /** RH/DRH, ou membre du comité de l'avis concerné. */
     public function view(User $user, Application $application): bool
     {
-        return $user->isHr() || $user->sitsOn($application->posting);
+        return $user->can('view', $application->posting) || $user->sitsOn($application->posting);
     }
 
     public function manage(User $user, Application $application): bool
     {
-        return $user->isHr() && ! $application->posting->isFrozen();
+        return $user->can('manage', $application->posting);
     }
 }

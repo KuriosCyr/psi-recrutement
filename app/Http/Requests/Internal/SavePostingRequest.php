@@ -38,6 +38,7 @@ class SavePostingRequest extends FormRequest
             'settings.poids_epreuves' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'settings.seuil_preselection' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'settings.seuil_ecart' => ['nullable', 'numeric', 'min:1', 'max:100'],
+            'rules_reason' => ['nullable', 'string', 'max:500'],
             'questions' => ['nullable', 'array', 'max:20'],
             'questions.*.id' => ['nullable', 'integer'],
             'questions.*.label' => ['required', 'string', 'max:255'],
@@ -66,7 +67,7 @@ class SavePostingRequest extends FormRequest
     /** Champs de l'avis, sans les questions. */
     public function postingData(): array
     {
-        $data = $this->safe()->except(['questions', 'settings']);
+        $data = $this->safe()->except(['questions', 'settings', 'rules_reason']);
         $settings = array_filter($this->validated('settings') ?? [], fn ($v) => $v !== null && $v !== '');
         $data['settings'] = $settings ? array_map('floatval', $settings) : null;
 

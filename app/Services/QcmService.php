@@ -15,6 +15,8 @@ class QcmService
     /** Tolérance (secondes) pour l'envoi des réponses après la fin du temps, à cause des connexions lentes. */
     public const GRACE_SECONDS = 60;
 
+    public function __construct(private ScoringRules $rules) {}
+
     public function guardAvailable(TestParticipation $participation): void
     {
         $test = $participation->test;
@@ -82,6 +84,7 @@ class QcmService
             'score' => $score,
         ]);
         $attempt->participation->update(['score' => $score]);
+        $this->rules->lock($test->posting);
 
         return $attempt;
     }

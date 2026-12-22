@@ -2,6 +2,8 @@
 
 Ce document ne masque rien. Il est écrit pour que le DRH et le chef de projet sachent exactement où en est la plateforme avant de la mettre entre les mains de vrais candidats.
 
+> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. La suite compte désormais 360 tests (2 675 assertions), verts sur SQLite et sur MySQL 8.0. Le reste de ce document décrit la livraison d'origine.
+
 ## En une phrase
 
 Les neuf modules demandés sont développés et testés (334 tests automatiques, tous verts ; parcours complets rejoués dans un vrai navigateur). **Ce n'est pas pour autant « prêt pour la production » : la plateforme n'a jamais tourné sur MySQL, ni sur WAMP, ni avec un vrai serveur d'e-mails, ni avec un vrai annuaire Microsoft.** Ces quatre vérifications, plus une recette par de vrais utilisateurs RH, sont à faire avant toute ouverture au public.
@@ -115,7 +117,7 @@ Les choix de calcul sont listés dans `docs/REGLES-DE-CALCUL.md` (10 points). S'
 | 1 | Rôle Admin | Gère comptes, paramètres et journal, mais **ne voit aucun dossier candidat** | Moindre privilège ; mais un admin peut se donner un autre rôle, et c'est tracé |
 | 2 | Manager | Ne voit que ses demandes, et les dossiers des avis où il siège au comité | Un manager peut vouloir suivre « son » recrutement sans siéger |
 | 3 | Observateur | Voit les dossiers, ne note pas, ne déclare pas de conflit | |
-| 4 | Conflit d'intérêts | Un membre ne peut pas lever son propre conflit ; seul le RH le peut, avec motif | |
+| 4 | Conflit d'intérêts | Personne ne lève son propre conflit, RH et DRH compris ; un autre RH le fait, avec motif | Il faut au moins deux personnes RH/DRH, dont un DRH qui n'évalue pas |
 | 5 | Écart important entre évaluateurs | Signalé, ne bloque pas | Voulez-vous une discussion obligatoire avant validation ? |
 | 6 | Statut vu par le candidat | « En cours d'examen » jusqu'à la notification finale, même s'il est écarté tôt | Prévenir plus tôt les écartés est plus respectueux, mais fige la décision |
 | 7 | Réponses aux candidats | Envoyées à la validation du rapport si le DRH laisse la case cochée | Relisez les trois modèles avant le premier envoi |

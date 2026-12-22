@@ -58,6 +58,10 @@ class ReportService
             throw new BusinessRuleException('Des décisions ont changé depuis la génération de ce rapport. Générez une nouvelle version avant de valider.');
         }
 
+        if ($this->fingerprint($report->snapshot) !== $this->fingerprint($this->snapshot($posting, $report->recommendation, $drh, $report->version))) {
+            throw new BusinessRuleException('Les notes, les règles de calcul ou le comité ont changé depuis la génération de ce rapport. Générez une nouvelle version avant de valider.');
+        }
+
         return DB::transaction(function () use ($report, $drh, $posting, $notifyCandidates) {
             $report->update(['validated_by' => $drh->id, 'validated_at' => now()]);
             $this->workflow->transition($posting, PostingStatus::Termine, $drh, viaReport: true);
@@ -163,6 +167,23 @@ class ReportService
             ])->all(),
             'recommendation' => $recommendation,
         ];
+    }
+
+    /** Contenu du rapport qui fonde la décision, sous une forme comparable (l'ordre des clés et 20 / 20.0 ne comptent pas). */
+    private function fingerprint(array $snapshot): string
+    {
+        $normalize = function (mixed $value) use (&$normalize): mixed {
+            if (! is_array($value)) {
+                return is_int($value) || is_float($value) ? number_format($value, 4, '.', '') : $value;
+            }
+            if (! array_is_list($value)) {
+                ksort($value);
+            }
+
+            return array_map($normalize, $value);
+        };
+
+        return json_encode($normalize(array_intersect_key($snapshot, array_flip(['committee', 'stats', 'method', 'ranking']))), JSON_THROW_ON_ERROR);
     }
 
     private function chronology(JobPosting $posting): array

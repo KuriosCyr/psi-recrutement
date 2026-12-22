@@ -31,6 +31,7 @@ class JobPosting extends Model
             'closed_at' => 'datetime',
             'alerts_sent_at' => 'datetime',
             'grid_locked_at' => 'datetime',
+            'rules_locked_at' => 'datetime',
             'settings' => 'array',
         ];
     }

@@ -14,6 +14,7 @@ use App\Models\Department;
 use App\Models\JobPosting;
 use App\Models\Setting;
 use App\Services\PostingWorkflow;
+use App\Services\ScoringRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,7 +33,7 @@ class JobPostingController extends Controller
             ->when($request->query('statut'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('title', 'like', "%{$term}%")->orWhere('reference', 'like', "%{$term}%")))
             ->latest()->paginate(15)->withQueryString()
-            ->through(fn (JobPosting $p) => self::summary($p) + ['applications_count' => $p->applications_count]);
+            ->through(fn (JobPosting $p) => self::summary($p) + ['applications_count' => $p->applications_count, 'can_open' => $request->user()->can('view', $p)]);
 
         return Inertia::render('interne/avis/Index', [
             'postings' => $postings,
@@ -105,15 +106,18 @@ class JobPostingController extends Controller
             'opens_at' => $posting->opens_at?->format('Y-m-d\TH:i'),
             'closes_at' => $posting->closes_at?->format('Y-m-d\TH:i'),
             'settings' => $posting->settings ?? (object) [],
+            'rules_locked' => $posting->rules_locked_at !== null,
             'questions' => $posting->questions->map(fn ($q) => ['id' => $q->id, 'label' => $q->label, 'type' => $q->type->value, 'options' => $q->options ?? [], 'required' => $q->required])->all(),
         ]]);
     }
 
-    public function update(SavePostingRequest $request, JobPosting $posting): RedirectResponse
+    public function update(SavePostingRequest $request, JobPosting $posting, ScoringRules $rules): RedirectResponse
     {
         Gate::authorize('manage', $posting);
 
-        $posting->update($request->postingData());
+        $data = $request->postingData();
+        $data['settings'] = $rules->resolveSettings($posting, $data['settings'], $request->user(), $request->validated('rules_reason'));
+        $posting->update($data);
         $this->syncQuestions($posting, $request->validated('questions') ?? []);
         AuditLog::record('avis.modification', $posting, "Avis {$posting->reference} modifié");
 

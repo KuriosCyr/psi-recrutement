@@ -9,7 +9,7 @@ class FinalReportPolicy
 {
     public function view(User $user, FinalReport $report): bool
     {
-        return $user->isHr();
+        return $user->can('view', $report->posting);
     }
 
     /** Seul le DRH valide, et seulement la dernière version, une seule fois. */
@@ -17,7 +17,7 @@ class FinalReportPolicy
     {
         return $user->isDrh()
             && $report->validated_at === null
-            && ! $report->posting->isFrozen()
+            && $user->can('manage', $report->posting)
             && $report->version === (int) $report->posting->reports()->max('version');
     }
 }

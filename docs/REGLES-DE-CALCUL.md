@@ -92,12 +92,16 @@ Carine a le meilleur dossier et le meilleur entretien, mais 7/20 à l'écrit : e
 
 ## Les garde-fous
 
-- **Conflit d'intérêts.** Un membre qui déclare connaître un candidat ne peut pas le noter. S'il avait déjà noté, ses notes sont retirées et ne comptent jamais dans une moyenne.
+- **Conflit d'intérêts.** Un membre qui déclare connaître un candidat ne peut pas le noter. S'il avait déjà noté, ses notes sont retirées, la moyenne (présélection et entretien) est recalculée, et il n'ouvre plus les pièces de ce candidat.
 - **Évaluation à l'aveugle.** Chaque membre ne voit que ses notes. Seuls le RH et le DRH voient l'ensemble.
 - **Écart important.** Si deux évaluateurs divergent d'au moins 30 % du barème sur un critère (par exemple 9/10 et 5/10), la case est signalée. La plateforme ne corrige rien : c'est un signal pour en discuter.
 - **Proposition, pas décision.** La plateforme propose « présélectionner » (note ≥ 60) ou « écarter ». Rien ne change tant que le RH n'a pas validé, dossier par dossier.
 - **Pas de proposition sur des notes partielles.** Tant qu'un membre attendu n'a pas noté un dossier, la note affichée est provisoire et la plateforme ne propose rien.
+- **RH ou évaluateur, pas les deux.** Un RH ou un DRH qui note les candidats d'un avis, ou qui a un conflit d'intérêts en cours sur l'un d'eux, ne gère plus cet avis : un collègue prend le relais. Comme observateur, il garde la gestion. Il doit toujours rester un DRH libre pour valider le rapport.
 - **Grille verrouillée.** Dès la première note saisie, la grille de présélection ne peut plus changer.
+- **Règles figées.** Dès la première note, les poids et seuils de l'avis sont figés, et les paramètres généraux n'ont plus d'effet sur lui. Dès la première note d'épreuve, les barèmes, poids et seuils des épreuves le sont aussi. Seul le DRH peut les corriger, avec un motif, et le journal d'audit garde les valeurs avant et après.
+- **Décision au bon moment.** « Retenu » et « liste de réserve » ne sont possibles qu'en délibération.
+- **Rapport à jour.** Si une note, une règle ou le comité change après la génération du rapport, le DRH ne peut plus le valider : il faut en générer une nouvelle version.
 - **Classement figé.** Chaque version du rapport final garde le classement tel qu'il était à sa génération.
 
 ---
@@ -112,7 +116,7 @@ Le cahier des charges ne tranchait pas ces points. Un choix raisonnable a été 
 | 2 | À quelle précision deux notes sont-elles « égales » ? | À deux décimales (79,67 = 79,67) |
 | 3 | Absent à une épreuve **sans** seuil | Compte 0, mais le candidat reste classé |
 | 4 | Une note d'épreuve manque (ni note ni absence saisie) | Pas de note finale, pas de rang, tant que ce n'est pas complété |
-| 5 | Avis sans aucune épreuve | La note finale est la note de présélection |
+| 5 | Avis sans aucune épreuve | La note finale est la note de présélection ; les présélectionnés peuvent être retenus directement |
 | 6 | Un seul évaluateur a noté un critère | Sa note sert de moyenne ; mais aucune proposition n'est faite tant que tous les membres attendus n'ont pas noté |
 | 7 | Écart important entre évaluateurs | Signalé, sans bloquer la validation |
 | 8 | Liste de réserve | Classée automatiquement dans l'ordre du classement final ; les ex aequo sont départagés par ordre alphabétique — **à revoir si vous voulez un autre critère** |

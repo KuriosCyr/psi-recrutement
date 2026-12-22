@@ -26,6 +26,7 @@ class SaveTestRequest extends FormRequest
             'eliminatory_threshold' => ['nullable', 'numeric', 'min:0', 'lte:max_score'],
             'duration_minutes' => ['nullable', 'required_if:type,qcm', 'integer', 'min:1', 'max:300'],
             'instructions' => ['nullable', 'string', 'max:3000'],
+            'rules_reason' => ['nullable', 'string', 'max:500'],
         ];
     }
 

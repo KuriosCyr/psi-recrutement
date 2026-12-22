@@ -32,6 +32,7 @@ const form = useForm({
         seuil_preselection: p?.settings?.seuil_preselection ?? null,
         seuil_ecart: p?.settings?.seuil_ecart ?? null,
     } as Record<string, number | null>,
+    rules_reason: '',
     questions: (p?.questions ?? []) as {
         id?: number;
         label: string;
@@ -331,8 +332,13 @@ const submit = () =>
             <section class="carte space-y-4">
                 <h2 class="font-semibold">Règles de calcul de cet avis</h2>
                 <p class="text-sm text-muted-foreground">
-                    Laissez vide pour appliquer les valeurs par défaut de
-                    l'organisation.
+                    <template v-if="p?.rules_locked"
+                        >Des notes existent : ces règles sont figées. Seul le
+                        DRH peut les corriger, avec un motif.</template
+                    ><template v-else
+                        >Laissez vide pour appliquer les valeurs par défaut de
+                        l'organisation.</template
+                    >
                 </p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Champ
@@ -354,6 +360,19 @@ const submit = () =>
                         />
                     </Champ>
                 </div>
+                <Champ
+                    v-if="p?.rules_locked"
+                    id="rules_reason"
+                    label="Motif du changement de règle"
+                    :error="err('rules_reason')"
+                >
+                    <input
+                        id="rules_reason"
+                        v-model="form.rules_reason"
+                        type="text"
+                        class="champ"
+                    />
+                </Champ>
             </section>
 
             <div class="flex gap-2">

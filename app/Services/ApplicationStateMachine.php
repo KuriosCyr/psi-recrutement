@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\PostingStatus;
 use App\Exceptions\InvalidTransitionException;
 use App\Models\Application;
 use App\Models\AuditLog;
@@ -33,6 +34,9 @@ class ApplicationStateMachine
         }
         if (! $from->canTransitionTo($to)) {
             throw new InvalidTransitionException("Passage de « {$from->label()} » à « {$to->label()} » non autorisé.");
+        }
+        if ($blocker = $this->blocker($application, $to)) {
+            throw new InvalidTransitionException($blocker);
         }
         if ($from->requiresReason($to) && $reason === null) {
             throw new InvalidTransitionException("Un motif est obligatoire pour passer de « {$from->label()} » à « {$to->label()} ».");
@@ -69,6 +73,28 @@ class ApplicationStateMachine
 
     public function can(Application $application, ApplicationStatus $to): bool
     {
-        return ! $application->posting->isFrozen() && $application->status->canTransitionTo($to);
+        return ! $application->posting->isFrozen() && $application->status->canTransitionTo($to) && $this->blocker($application, $to) === null;
+    }
+
+    /** Un statut n'est possible qu'à la bonne étape de l'avis. Retourne la raison du refus, ou null. */
+    private function blocker(Application $application, ApplicationStatus $to): ?string
+    {
+        $posting = $application->posting;
+        $stage = $posting->status;
+
+        return match ($to) {
+            ApplicationStatus::Preselectionne => in_array($stage, [PostingStatus::Preselection, PostingStatus::Epreuves, PostingStatus::Deliberation], true)
+                ? null : 'La présélection de cet avis n\'est pas encore ouverte.',
+            ApplicationStatus::Convoque => $application->participations()->whereNotNull('convoked_at')->exists()
+                ? null : 'Convoquez ce candidat depuis la page de l\'épreuve : le statut suivra.',
+            ApplicationStatus::Retenu, ApplicationStatus::Reserve => match (true) {
+                $stage !== PostingStatus::Deliberation => 'Retenir un candidat ou l\'inscrire sur la liste de réserve se fait à l\'étape « Délibération ».',
+                $application->status === ApplicationStatus::Preselectionne && $posting->tests()->exists() => 'Ce candidat n\'a été convoqué à aucune épreuve de cet avis.',
+                default => null,
+            },
+            ApplicationStatus::NonRetenu => in_array($stage, [PostingStatus::Epreuves, PostingStatus::Deliberation], true)
+                ? null : 'Un candidat n\'est déclaré non retenu qu\'à partir de l\'étape « Épreuves ».',
+            default => null,
+        };
     }
 }
