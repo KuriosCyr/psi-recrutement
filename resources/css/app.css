@@ -216,3 +216,20 @@
         @apply font-medium text-primary underline underline-offset-2 hover:opacity-80;
     }
 }
+
+/* Texte saisi par les RH (description d'un avis), rendu à partir de Markdown */
+.texte-riche {
+    @apply space-y-3 text-[0.95rem] leading-relaxed;
+}
+.texte-riche h2 {
+    @apply mt-5 text-base font-semibold;
+}
+.texte-riche ul {
+    @apply list-disc space-y-1 pl-5;
+}
+.texte-riche ol {
+    @apply list-decimal space-y-1 pl-5;
+}
+.texte-riche a {
+    @apply underline;
+}

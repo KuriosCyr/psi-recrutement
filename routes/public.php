@@ -1,5 +1,16 @@
 <?php
 
+use App\Http\Controllers\Publique\CareersController;
+use App\Http\Controllers\Publique\JobAlertController;
+use App\Http\Middleware\Honeypot;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'public/Avis')->name('carrieres.index');
+Route::get('/', [CareersController::class, 'index'])->name('carrieres.index');
+Route::get('avis/{slug}', [CareersController::class, 'show'])->name('carrieres.show');
+Route::get('avis/{slug}/pdf', [CareersController::class, 'pdf'])->middleware('throttle:20,1')->name('carrieres.pdf');
+Route::get('sitemap.xml', [CareersController::class, 'sitemap'])->name('sitemap');
+Route::inertia('confidentialite', 'public/Confidentialite')->name('confidentialite');
+
+Route::post('alertes', [JobAlertController::class, 'store'])->middleware([Honeypot::class, 'throttle:alertes'])->name('alertes.store');
+Route::get('alertes/confirmer/{token}', [JobAlertController::class, 'confirm'])->name('alertes.confirmer');
+Route::get('alertes/desabonner/{token}', [JobAlertController::class, 'unsubscribe'])->name('alertes.desabonner');

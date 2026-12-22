@@ -1,2 +1,4 @@
 User-agent: *
-Disallow:
+Disallow: /interne/
+Disallow: /candidat/
+Sitemap: /sitemap.xml
