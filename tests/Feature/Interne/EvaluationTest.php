@@ -281,6 +281,9 @@ it('relance automatiquement après le délai paramétré, pas avant', function (
 it('applique la présélection seulement après validation humaine, dossier par dossier', function () {
     [$posting] = avisAvecGrille();
     [$retenu, $ecarte, $attente] = [dossier($posting, S::EnExamen), dossier($posting, S::EnExamen), dossier($posting, S::EnExamen)];
+    $membre = membre($posting);
+    noter($membre, $retenu, true, 9, 5);
+    noter($membre, $ecarte, true, 2, 1);
     $rh = rh();
     $this->actingAs($rh);
 

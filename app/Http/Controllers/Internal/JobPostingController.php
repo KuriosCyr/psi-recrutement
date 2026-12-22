@@ -60,10 +60,11 @@ class JobPostingController extends Controller
         return redirect()->route('avis.show', $posting)->with('success', "Avis {$posting->reference} créé en brouillon.");
     }
 
-    public function show(Request $request, JobPosting $posting): Response
+    public function show(Request $request, JobPosting $posting, PostingWorkflow $workflow): Response
     {
         Gate::authorize('view', $posting);
-        $posting->load(['department:id,name', 'creator:id,name', 'request:id,title', 'questions']);
+        $posting->load(['department:id,name', 'creator:id,name', 'request:id,title,status', 'questions']);
+        $drhOnly = $posting->status === PostingStatus::Brouillon && ! $request->user()->isDrh() && $workflow->lacksApprovedRequest($posting);
         $counts = $posting->applications()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return Inertia::render('interne/avis/Show', [
@@ -88,8 +89,9 @@ class JobPostingController extends Controller
                 'reports' => $posting->reports()->count(),
             ],
             'transitions' => collect($posting->status->allowedTransitions())
-                ->reject(fn (PostingStatus $s) => $s === PostingStatus::Termine)
+                ->reject(fn (PostingStatus $s) => $s === PostingStatus::Termine || ($s === PostingStatus::Publie && $drhOnly))
                 ->map(fn (PostingStatus $s) => ['value' => $s->value, 'label' => $s->label()])->values(),
+            'needsDrh' => $drhOnly,
             'can' => ['manage' => $request->user()->can('manage', $posting)],
         ]);
     }

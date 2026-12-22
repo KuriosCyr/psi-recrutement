@@ -42,7 +42,7 @@ it('utilise le gabarit par défaut tant que l\'administrateur ne l\'a pas modifi
 });
 
 it('ne montre au candidat qu\'un statut public simplifié', function (ApplicationStatus $status, PublicStatus $expected) {
-    expect(dossier(avis(), $status)->publicStatus())->toBe($expected);
+    expect(dossier(avis(PostingStatus::Deliberation), $status)->publicStatus())->toBe($expected);
 })->with([
     [ApplicationStatus::Recue, PublicStatus::Recue],
     [ApplicationStatus::EnExamen, PublicStatus::EnCours],

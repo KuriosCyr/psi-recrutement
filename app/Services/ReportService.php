@@ -8,6 +8,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Application;
 use App\Models\ApplicationStatusLog;
 use App\Models\AuditLog;
+use App\Models\ConflictDeclaration;
 use App\Models\FinalReport;
 use App\Models\JobPosting;
 use App\Models\TestParticipation;
@@ -87,7 +88,7 @@ class ReportService
             ApplicationStatus::Ecarte->value => 'decision_regret',
         ];
         $sent = 0;
-        $applications = $posting->applications()->whereIn('status', array_keys($templates))->whereNull('decision_notified_at')->whereNull('anonymized_at')->get();
+        $applications = $posting->applications()->whereIn('status', array_keys($templates))->whereNull('decision_notified_at')->whereNull('withdrawn_at')->whereNull('anonymized_at')->get();
         foreach ($applications as $application) {
             $ok = Notifier::send($application->email, $templates[$application->status->value], [
                 'prenom' => $application->first_name, 'nom' => $application->last_name, 'poste' => $posting->title, 'reference' => $posting->reference,
@@ -122,6 +123,8 @@ class ReportService
             ],
             'committee' => $posting->committeeMembers->sortBy(fn ($m) => array_search($m->role->value, ['president', 'membre', 'observateur']))
                 ->map(fn ($m) => ['name' => $m->user->name, 'job_title' => $m->user->job_title, 'role' => $m->role->label()])->values()->all(),
+            'conflicts' => $this->conflicts($posting),
+            'late_hr_evaluators' => $this->lateHrEvaluators($posting),
             'chronology' => $this->chronology($posting),
             'stats' => [
                 'received' => $applications->count(),
@@ -161,6 +164,7 @@ class ReportService
                 'final' => $row['final'],
                 'classable' => $row['classable'],
                 'reasons' => $row['reasons'],
+                'missing' => $row['missing'],
                 'status' => $row['application']->status->value,
                 'status_label' => $row['application']->status->label(),
                 'reserve_rank' => $row['application']->reserve_rank,
@@ -183,7 +187,33 @@ class ReportService
             return array_map($normalize, $value);
         };
 
-        return json_encode($normalize(array_intersect_key($snapshot, array_flip(['committee', 'stats', 'method', 'ranking']))), JSON_THROW_ON_ERROR);
+        return json_encode($normalize(array_intersect_key($snapshot, array_flip(['committee', 'conflicts', 'late_hr_evaluators', 'stats', 'method', 'ranking']))), JSON_THROW_ON_ERROR);
+    }
+
+    /** Conflits d'intérêts déclarés, en cours ou levés. Le commentaire du membre, parfois personnel, n'est pas repris. */
+    private function conflicts(JobPosting $posting): array
+    {
+        $current = ConflictDeclaration::query()->where('job_posting_id', $posting->id)->where('has_conflict', true)
+            ->with(['user:id,name', 'application'])->orderBy('id')->get()->map(fn ($d) => [
+                'member' => $d->user->name, 'candidate' => $d->application->full_name, 'reference' => $d->application->reference,
+                'outcome' => 'N\'a pas évalué ce candidat',
+            ]);
+        $applications = $posting->applications()->get()->keyBy('id');
+        $lifted = AuditLog::query()->where('action', 'conflit.levee')->where('subject_type', 'Application')
+            ->whereIn('subject_id', $applications->keys())->orderBy('id')->get()->map(fn ($log) => [
+                'member' => $log->properties['membre'] ?? '—', 'candidate' => $applications[$log->subject_id]->full_name, 'reference' => $applications[$log->subject_id]->reference,
+                'outcome' => "Conflit levé le {$log->created_at->format('d/m/Y')} par {$log->actor}. Motif : ".($log->properties['motif'] ?? '—'),
+            ]);
+
+        return $current->concat($lifted)->values()->all();
+    }
+
+    /** RH ou DRH entrés au jury après la première note : ils ont pu voir les notes des autres avant de donner les leurs. */
+    private function lateHrEvaluators(JobPosting $posting): array
+    {
+        return $posting->committeeMembers
+            ->filter(fn ($m) => $m->canScore() && $m->user->isHr() && $posting->grid_locked_at !== null && $m->created_at->gt($posting->grid_locked_at))
+            ->map(fn ($m) => $m->user->name)->values()->all();
     }
 
     private function chronology(JobPosting $posting): array
@@ -192,6 +222,9 @@ class ReportService
         if ($posting->request) {
             $events->push(['date' => $posting->request->submitted_at, 'label' => "Demande de recrutement soumise par {$posting->request->user?->name}"]);
             $events->push(['date' => $posting->request->decided_at, 'label' => "Demande validée par {$posting->request->decider?->name}"]);
+        }
+        if ($waiver = AuditLog::query()->where('action', 'avis.sans_demande')->where('subject_type', 'JobPosting')->where('subject_id', $posting->id)->first()) {
+            $events->push(['date' => $waiver->created_at, 'label' => "Publication autorisée par {$waiver->actor} (DRH), sans demande de recrutement préalable"]);
         }
         $events->push(['date' => $posting->published_at, 'label' => 'Publication de l\'avis']);
         $events->push(['date' => $posting->closed_at ?? $posting->closes_at, 'label' => 'Clôture de la réception des candidatures']);

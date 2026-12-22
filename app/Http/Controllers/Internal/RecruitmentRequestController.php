@@ -80,6 +80,7 @@ class RecruitmentRequestController extends Controller
                 'decider' => $demande->decider?->name,
                 'decided_at' => $demande->decided_at?->format('d/m/Y H:i'),
             ],
+            'ownDecision' => $user->isDrh() && $demande->user_id === $user->id && $demande->status === RequestStatus::Soumise,
             'can' => [
                 'update' => $user->can('update', $demande),
                 'decide' => $user->can('decide', $demande),

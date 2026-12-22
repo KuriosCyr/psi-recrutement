@@ -96,7 +96,11 @@ Carine a le meilleur dossier et le meilleur entretien, mais 7/20 à l'écrit : e
 - **Évaluation à l'aveugle.** Chaque membre ne voit que ses notes. Seuls le RH et le DRH voient l'ensemble.
 - **Écart important.** Si deux évaluateurs divergent d'au moins 30 % du barème sur un critère (par exemple 9/10 et 5/10), la case est signalée. La plateforme ne corrige rien : c'est un signal pour en discuter.
 - **Proposition, pas décision.** La plateforme propose « présélectionner » (note ≥ 60) ou « écarter ». Rien ne change tant que le RH n'a pas validé, dossier par dossier.
-- **Pas de proposition sur des notes partielles.** Tant qu'un membre attendu n'a pas noté un dossier, la note affichée est provisoire et la plateforme ne propose rien.
+- **Pas de proposition sur des notes partielles.** Tant qu'un membre attendu n'a pas noté un dossier, la note affichée est provisoire et la plateforme ne propose rien. Décider quand même exige un motif, gardé dans l'historique. Si personne n'a noté, la présélection est impossible.
+- **Entretien incomplet.** Si une partie du jury seulement a rempli la grille, la synthèse et le PV l'indiquent (« 1 évaluateur sur 3 »). Cela ne bloque pas la décision.
+- **QCM.** Une question ne change plus dès qu'un candidat a commencé un test qui la contient. La délibération ne s'ouvre pas pendant qu'un candidat compose.
+- **Demande et publication.** Un DRH ne valide pas sa propre demande. Un avis sans demande validée ne peut être publié que par le DRH, et le PV le mentionne.
+- **Conflits au PV.** Le PV liste les conflits déclarés ou levés, sans le commentaire du membre, et signale un RH entré au jury après les premières notes.
 - **RH ou évaluateur, pas les deux.** Un RH ou un DRH qui note les candidats d'un avis, ou qui a un conflit d'intérêts en cours sur l'un d'eux, ne gère plus cet avis : un collègue prend le relais. Comme observateur, il garde la gestion. Il doit toujours rester un DRH libre pour valider le rapport.
 - **Grille verrouillée.** Dès la première note saisie, la grille de présélection ne peut plus changer.
 - **Règles figées.** Dès la première note, les poids et seuils de l'avis sont figés, et les paramètres généraux n'ont plus d'effet sur lui. Dès la première note d'épreuve, les barèmes, poids et seuils des épreuves le sont aussi. Seul le DRH peut les corriger, avec un motif, et le journal d'audit garde les valeurs avant et après.

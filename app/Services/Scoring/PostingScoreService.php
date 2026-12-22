@@ -5,8 +5,12 @@ namespace App\Services\Scoring;
 use App\Enums\ApplicationStatus;
 use App\Enums\CommitteeRole;
 use App\Enums\CriterionType;
+use App\Enums\TestType;
 use App\Models\Application;
+use App\Models\InterviewQuestion;
+use App\Models\InterviewScore;
 use App\Models\JobPosting;
+use App\Models\Test;
 use App\Models\TestParticipation;
 use Illuminate\Support\Collection;
 
@@ -20,9 +24,9 @@ class PostingScoreService
      * elle contient les notes de tous les évaluateurs.
      *
      * @param  array<int, ApplicationStatus>|null  $statuses
-     * @return Collection<int, array{application: Application, verdict: string, score: float|null, criteria: array, discrepancy: bool, suggestion: string, conflicts: int, evaluators: int}>
+     * @return Collection<int, array{application: Application, verdict: string, score: float|null, criteria: array, discrepancy: bool, suggestion: string, conflicts: int, evaluators: int, expected: int, missing: array<int, int>}>
      */
-    public function screening(JobPosting $posting, ?array $statuses = null): Collection
+    public function screening(JobPosting $posting, ?array $statuses = null, ?int $applicationId = null): Collection
     {
         $criteria = $posting->criteria()->get();
         $spreadThreshold = $posting->setting('seuil_ecart');
@@ -31,6 +35,7 @@ class PostingScoreService
 
         return $posting->applications()
             ->whereIn('status', $statuses ?? ApplicationStatus::screenable())
+            ->when($applicationId, fn ($q) => $q->whereKey($applicationId))
             ->with(['scores', 'conflictDeclarations'])
             ->orderBy('last_name')->orderBy('first_name')->get()
             ->map(function (Application $application) use ($criteria, $spreadThreshold, $cut, $scorers) {
@@ -69,7 +74,8 @@ class PostingScoreService
                 $score = $this->calculator->screeningScore($noted);
                 // Tant qu'un membre attendu (hors conflit d'intérêts) n'a pas noté, la note est provisoire : pas de proposition.
                 $evaluators = $scores->pluck('user_id')->unique()->count();
-                $expected = count(array_diff($scorers, $conflicted));
+                $jury = array_values(array_diff($scorers, $conflicted));
+                $missing = array_values(array_diff($jury, $scores->pluck('user_id')->all()));
 
                 return [
                     'application' => $application,
@@ -78,7 +84,7 @@ class PostingScoreService
                     'criteria' => $detail,
                     'discrepancy' => collect($detail)->contains('discrepancy', true),
                     'suggestion' => match (true) {
-                        $evaluators < $expected, $verdict === RankingCalculator::EN_ATTENTE, $noted !== [] && $score === null => 'incomplet',
+                        $missing !== [], $verdict === RankingCalculator::EN_ATTENTE, $noted !== [] && $score === null => 'incomplet',
                         $verdict === RankingCalculator::ECARTE => 'ecarter',
                         $verdict === RankingCalculator::ARBITRAGE => 'arbitrage',
                         $noted === [] => 'preselectionner',
@@ -86,7 +92,9 @@ class PostingScoreService
                     },
                     'conflicts' => count($conflicted),
                     'evaluators' => $evaluators,
-                    'expected' => $expected,
+                    'expected' => count($jury),
+                    'jury' => $jury,
+                    'missing' => $missing,
                 ];
             });
     }
@@ -95,7 +103,7 @@ class PostingScoreService
      * Classement final des dossiers encore en lice (présélectionnés, convoqués ou déjà décidés).
      * Chaque ligne : notes de présélection et d'épreuves sur 100, note finale, rang, motifs de non-classement.
      *
-     * @return Collection<int, array{application: Application, screening: float|null, tests: array, tests_score: float|null, final: float|null, classable: bool, complete: bool, reasons: array<int, string>, rank: int|null}>
+     * @return Collection<int, array{application: Application, screening: float|null, tests: array, tests_score: float|null, final: float|null, classable: bool, complete: bool, reasons: array<int, string>, missing: array<int, string>, rank: int|null}>
      */
     public function ranking(JobPosting $posting): Collection
     {
@@ -105,7 +113,10 @@ class PostingScoreService
         $hasTests = $tests->isNotEmpty();
         $participations = TestParticipation::query()->whereIn('test_id', $tests->pluck('id'))->get()->groupBy('application_id');
 
-        $rows = $this->screening($posting, ApplicationStatus::inRace())->map(function (array $row) use ($tests, $participations, $settings, $hasScreening, $hasTests) {
+        $interviewers = $this->interviewers($tests);
+
+        $rows = $this->screening($posting, ApplicationStatus::inRace())->map(function (array $row) use ($tests, $participations, $settings, $hasScreening, $hasTests, $interviewers) {
+            $missing = $row['missing'] === [] ? [] : ['Présélection : '.$this->turnout($row['expected'] - count($row['missing']), $row['expected'])];
             $mine = $participations->get($row['application']->id, collect())->keyBy('test_id');
             $input = [];
             $detail = [];
@@ -113,6 +124,13 @@ class PostingScoreService
                 $p = $mine->get($test->id);
                 $input[$test->id] = ['max' => $test->max_score, 'weight' => $test->weight, 'threshold' => $test->eliminatory_threshold, 'score' => $p?->score, 'absent' => (bool) $p?->absent];
                 $detail[$test->id] = ['score' => $p?->score, 'absent' => (bool) $p?->absent];
+                // Entretien noté sur grille : la moyenne reste provisoire tant qu'un membre attendu n'a pas rempli la sienne.
+                if ($interviewers->has($test->id) && ! $p?->absent) {
+                    $done = count(array_intersect($row['jury'], $interviewers[$test->id]->get($row['application']->id, [])));
+                    if ($done < count($row['jury'])) {
+                        $missing[] = "{$test->title} : ".$this->turnout($done, count($row['jury']));
+                    }
+                }
             }
             $result = $this->calculator->testsScore($input);
 
@@ -126,7 +144,8 @@ class PostingScoreService
                     ? $this->calculator->finalScore($row['score'], $result['score'], $settings['poids_preselection'], $settings['poids_epreuves'], $hasScreening, $hasTests)
                     : null,
                 'classable' => $result['classable'],
-                'complete' => $result['complete'] && (! $hasScreening || $row['score'] !== null),
+                'complete' => $result['complete'] && $missing === [] && (! $hasScreening || $row['score'] !== null),
+                'missing' => $missing,
                 'reasons' => $tests->whereIn('id', $result['reasons'])->pluck('title')->values()->all(),
                 'rank' => null,
             ];
@@ -136,5 +155,27 @@ class PostingScoreService
 
         return $rows->map(fn ($r) => [...$r, 'rank' => $ranks[$r['application']->id] ?? null])
             ->sortBy(fn ($r) => [$r['rank'] ?? PHP_INT_MAX, $r['application']->full_name])->values();
+    }
+
+    private function turnout(int $done, int $expected): string
+    {
+        return "{$done} évaluateur".($done > 1 ? 's' : '')." sur {$expected}";
+    }
+
+    /**
+     * Membres ayant rempli la grille, par épreuve puis par dossier. Seuls les entretiens notés sur grille y figurent.
+     *
+     * @param  Collection<int, Test>  $tests
+     * @return Collection<int, Collection<int, array<int, int>>>
+     */
+    private function interviewers(Collection $tests): Collection
+    {
+        $questions = InterviewQuestion::query()->whereIn('test_id', $tests->where('type', TestType::Entretien)->pluck('id'))->pluck('test_id', 'id');
+        $scores = InterviewScore::query()->whereIn('interview_question_id', $questions->keys())->get(['interview_question_id', 'application_id', 'user_id']);
+
+        return $questions->unique()->mapWithKeys(fn ($testId) => [
+            $testId => $scores->filter(fn ($s) => $questions[$s->interview_question_id] === $testId)
+                ->groupBy('application_id')->map(fn ($rows) => $rows->pluck('user_id')->unique()->values()->all()),
+        ]);
     }
 }

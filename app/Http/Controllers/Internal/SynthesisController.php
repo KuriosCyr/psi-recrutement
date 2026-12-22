@@ -39,6 +39,7 @@ class SynthesisController extends Controller
                 'status' => $row['application']->status->value,
                 'status_label' => $row['application']->status->label(),
                 'reserve_rank' => $row['application']->reserve_rank,
+                'missing' => $row['missing'],
                 'notified' => $row['application']->decision_notified_at !== null,
                 'rank' => $row['rank'],
                 'screening' => $row['screening'],
@@ -51,7 +52,7 @@ class SynthesisController extends Controller
             ]),
             'settings' => $posting->scoringSettings(),
             'pendingNotifications' => $posting->applications()->whereIn('status', [ApplicationStatus::Retenu, ApplicationStatus::Reserve, ApplicationStatus::NonRetenu, ApplicationStatus::Ecarte])
-                ->whereNull('decision_notified_at')->whereNull('anonymized_at')->count(),
+                ->whereNull('decision_notified_at')->whereNull('withdrawn_at')->whereNull('anonymized_at')->count(),
             'can' => [
                 'decide' => $request->user()->can('manage', $posting) && $posting->status === PostingStatus::Deliberation,
                 'notify' => $request->user()->isHr() && $posting->status === PostingStatus::Termine,

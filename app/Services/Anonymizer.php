@@ -35,6 +35,7 @@ class Anonymizer
 
             $application->forceFill([
                 'candidate_id' => null,
+                'active_key' => null,
                 'first_name' => 'Anonyme',
                 'last_name' => 'n° '.$application->id,
                 'email' => null,

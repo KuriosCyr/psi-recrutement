@@ -73,7 +73,7 @@ it('publie un avis qui devient visible sur le portail', function () {
     $posting = avis(PostingStatus::Brouillon, ['published_at' => null]);
     $this->get("/avis/{$posting->slug}")->assertNotFound();
 
-    $this->actingAs(rh())->post("/interne/avis/{$posting->id}/etape", ['status' => 'publie'])->assertSessionHas('success');
+    $this->actingAs(drh())->post("/interne/avis/{$posting->id}/etape", ['status' => 'publie'])->assertSessionHas('success');
 
     expect($posting->fresh()->status)->toBe(PostingStatus::Publie)->and($posting->fresh()->published_at)->not->toBeNull();
     $this->get("/avis/{$posting->slug}")->assertOk();

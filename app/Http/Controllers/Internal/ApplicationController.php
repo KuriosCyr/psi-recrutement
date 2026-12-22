@@ -92,7 +92,7 @@ class ApplicationController extends Controller
             ])->values(),
             'transitions' => $request->user()->can('manage', $application)
                 ? collect($application->status->allowedTransitions())->filter(fn (ApplicationStatus $s) => $machine->can($application, $s))->map(fn (ApplicationStatus $s) => [
-                    'value' => $s->value, 'label' => $s->label(), 'needs_reason' => $application->status->requiresReason($s),
+                    'value' => $s->value, 'label' => $s->label(), 'needs_reason' => $machine->needsReason($application, $s),
                 ])->values()
                 : [],
         ]);

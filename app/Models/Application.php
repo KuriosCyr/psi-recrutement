@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\ApplicationSource;
 use App\Enums\ApplicationStatus;
 use App\Enums\Gender;
+use App\Enums\PostingStatus;
 use App\Enums\PublicStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +18,7 @@ class Application extends Model
 {
     use HasFactory;
 
-    protected $hidden = ['tracking_token'];
+    protected $hidden = ['tracking_token', 'active_key'];
 
     protected $appends = ['full_name'];
 
@@ -85,15 +86,22 @@ class Application extends Model
     /** Statut montré au candidat : jamais le détail interne. */
     public function publicStatus(): PublicStatus
     {
-        if ($this->status === ApplicationStatus::Desiste || $this->decision_notified_at !== null || $this->posting->status->isFinal()) {
+        if ($this->status === ApplicationStatus::Desiste || $this->withdrawn_at !== null || $this->decision_notified_at !== null || $this->posting->status->isFinal()) {
             return PublicStatus::Clos;
         }
 
-        return match ($this->status) {
-            ApplicationStatus::Recue => PublicStatus::Recue,
-            ApplicationStatus::Convoque => PublicStatus::Convoque,
+        // Une décision interne ne doit rien changer à l'écran du candidat avant sa notification.
+        return match (true) {
+            $this->status === ApplicationStatus::Convoque, $this->participations->contains(fn ($p) => $p->convoked_at !== null) => PublicStatus::Convoque,
+            $this->status === ApplicationStatus::Recue, in_array($this->posting->status, [PostingStatus::Publie, PostingStatus::Cloture], true) => PublicStatus::Recue,
             default => PublicStatus::EnCours,
         };
+    }
+
+    /** Clé unique en base : une seule candidature en ligne active par adresse et par avis, même en cas d'envois simultanés. */
+    public static function activeKey(int $postingId, string $email): string
+    {
+        return hash('sha256', $postingId.'|'.mb_strtolower(trim($email)));
     }
 
     /** Numéro réduit à ses chiffres, sans indicatif 229, pour la détection des doublons. */

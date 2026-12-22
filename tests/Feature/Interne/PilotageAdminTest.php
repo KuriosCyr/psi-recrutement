@@ -136,7 +136,7 @@ it('empêche un administrateur de se retirer ses droits ou de se désactiver', f
 });
 
 it('permet de modifier un modèle d\'e-mail, refuse une variable inconnue et sait rétablir le texte d\'origine', function () {
-    $this->actingAs(admin())->get('/interne/admin/gabarits')->assertInertia(fn ($p) => $p->has('templates', 12));
+    $this->actingAs(admin())->get('/interne/admin/gabarits')->assertInertia(fn ($p) => $p->has('templates', 13));
     $template = EmailTemplate::query()->firstWhere('key', 'decision_regret');
 
     $this->put("/interne/admin/gabarits/{$template->id}", ['subject' => 'Réponse — {{ poste }}', 'body' => 'Bonjour {{ prenom }}, merci.'])->assertSessionHas('success');

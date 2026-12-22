@@ -18,6 +18,10 @@
         .logo { border: 1px dashed #1f4e79; color: #1f4e79; font-size: 8pt; padding: 6pt 10pt; display: inline-block; }
         .petit { font-size: 8.5pt; color: #555; }
         .pied { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: #666; text-align: center; }
+        .classement { font-size: 8pt; }
+        .classement th { white-space: normal; font-size: 7pt; }
+        .classement th, .classement td { padding: 3pt; }
+        .classement .petit { font-size: 7pt; }
         .signature td { height: 55pt; }
         ul { margin: 2pt 0 6pt 14pt; padding: 0; }
         p { margin: 0 0 6pt; }

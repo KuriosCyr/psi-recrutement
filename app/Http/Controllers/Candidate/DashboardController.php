@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Candidate;
 
-use App\Enums\ApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Application;
 use App\Services\ApplicationStateMachine;
@@ -29,7 +28,7 @@ class DashboardController extends Controller
     public function withdraw(Request $request, Application $application, ApplicationStateMachine $machine): RedirectResponse
     {
         abort_unless($application->candidate_id === $request->user('candidate')->id, 404);
-        $machine->transition($application, ApplicationStatus::Desiste, null, 'Désistement du candidat', 'Candidat');
+        $machine->withdraw($application);
 
         return back()->with('success', 'Votre désistement est enregistré.');
     }

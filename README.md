@@ -194,7 +194,7 @@ MICROSOFT_REDIRECT_URI="${APP_URL}/interne/auth/microsoft/retour"
 
 7. `php artisan config:clear`, puis testez le bouton « Se connecter avec Microsoft ».
 
-Avec l'ID du locataire (et non `common`), seuls les comptes de votre organisation sont acceptés par Microsoft. Le secret a une date d'expiration : notez-la.
+L'ID du locataire est obligatoire : s'il est vide ou vaut `common`, `organizations` ou `consumers`, le bouton est masqué et la connexion Microsoft refusée. Avec lui, seuls les comptes de votre organisation sont acceptés par Microsoft. Le secret a une date d'expiration : notez-la.
 
 ## 8. Mise en production — liste de contrôle
 

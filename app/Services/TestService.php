@@ -109,6 +109,9 @@ class TestService
                 $attributes['score'] = $absent || $score === null || $score === '' ? null : (float) $score;
             } elseif ($absent) {
                 $attributes['score'] = null;
+            } elseif ($participation->absent) {
+                // Absence cochée par erreur : la note est retrouvée à partir des grilles ou de la copie.
+                $attributes['score'] = $gridBased ? $this->interviewAverage($test, $participation->application) : $participation->attempt?->score;
             }
             $participation->update($attributes);
             $saved++;

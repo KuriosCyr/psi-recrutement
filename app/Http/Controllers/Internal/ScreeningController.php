@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Internal;
 
 use App\Enums\ApplicationStatus;
+use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\JobPosting;
 use App\Services\ApplicationStateMachine;
@@ -10,8 +11,10 @@ use App\Services\Scoring\PostingScoreService;
 use App\Services\ScreeningService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -56,28 +59,45 @@ class ScreeningController extends Controller
      * Validation humaine de la liste : le RH confirme, dossier par dossier, la proposition automatique.
      * Les dossiers non cités restent en examen.
      */
-    public function validateShortlist(Request $request, JobPosting $posting, ApplicationStateMachine $machine): RedirectResponse
+    public function validateShortlist(Request $request, JobPosting $posting, ApplicationStateMachine $machine, PostingScoreService $scores): RedirectResponse
     {
         Gate::authorize('manage', $posting);
         $data = $request->validate([
             'selected' => ['nullable', 'array'], 'selected.*' => ['integer'],
             'rejected' => ['nullable', 'array'], 'rejected.*' => ['integer'],
             'reason' => ['required_with:rejected', 'nullable', 'string', 'max:500'],
+            'incomplete_reason' => ['nullable', 'string', 'max:300'],
         ]);
         $selected = $data['selected'] ?? [];
         $rejected = array_diff($data['rejected'] ?? [], $selected);
 
-        DB::transaction(function () use ($posting, $machine, $request, $selected, $rejected, $data) {
-            $applications = $posting->applications()->where('status', ApplicationStatus::EnExamen)->whereIn('id', [...$selected, ...$rejected])->get();
-            foreach ($applications as $application) {
-                $application->setRelation('posting', $posting);
-                in_array($application->id, $selected, true)
-                    ? $machine->transition($application, ApplicationStatus::Preselectionne, $request->user(), 'Présélection validée par le RH')
-                    : $machine->transition($application, ApplicationStatus::Ecarte, $request->user(), $data['reason']);
+        $rows = $scores->screening($posting, [ApplicationStatus::EnExamen])->filter(fn (array $r) => in_array($r['application']->id, [...$selected, ...$rejected]));
+        $this->guardEvaluated($rows, $data['incomplete_reason'] ?? null);
+
+        DB::transaction(function () use ($rows, $posting, $machine, $request, $selected, $data) {
+            foreach ($rows as $row) {
+                $application = $row['application']->setRelation('posting', $posting);
+                $note = $row['missing'] === [] ? '' : " (notes incomplètes, {$row['evaluators']} évaluateur(s) sur {$row['expected']} : ".trim($data['incomplete_reason']).')';
+                in_array($application->id, $selected)
+                    ? $machine->transition($application, ApplicationStatus::Preselectionne, $request->user(), 'Présélection validée par le RH'.$note)
+                    : $machine->transition($application, ApplicationStatus::Ecarte, $request->user(), $data['reason'].$note);
             }
         });
+        $kept = $rows->filter(fn (array $r) => in_array($r['application']->id, $selected))->count();
 
-        return back()->with('success', count($selected).' dossier(s) présélectionné(s), '.count($rejected).' écarté(s).');
+        return back()->with('success', $kept.' dossier(s) présélectionné(s), '.($rows->count() - $kept).' écarté(s).');
+    }
+
+    /** Sans aucune note, pas de décision. S'il manque des évaluateurs, il faut dire pourquoi on n'attend pas. */
+    private function guardEvaluated(Collection $rows, ?string $reason): void
+    {
+        $unscored = $rows->where('evaluators', 0)->map(fn (array $r) => $r['application']->reference);
+        if ($unscored->isNotEmpty()) {
+            throw new BusinessRuleException('Aucun évaluateur n\'a noté : '.$unscored->implode(', ').'. Laissez ces dossiers en examen, ou écartez-les depuis leur fiche avec un motif.');
+        }
+        if (trim((string) $reason) === '' && $rows->contains(fn (array $r) => $r['missing'] !== [])) {
+            throw ValidationException::withMessages(['incomplete_reason' => 'Des évaluateurs n\'ont pas encore noté certains de ces dossiers : indiquez pourquoi vous décidez sans eux.']);
+        }
     }
 
     public function remind(JobPosting $posting, ScreeningService $screening): RedirectResponse

@@ -53,12 +53,19 @@ const choice = reactive<Record<number, string>>(
 const form = useForm({
     selected: [] as number[],
     rejected: [] as number[],
+    incomplete_reason: '',
     reason: `Note de présélection inférieure au seuil de ${props.settings.seuil_preselection}/100 ou critère éliminatoire non rempli`,
 });
 const counts = computed(() => ({
     oui: Object.values(choice).filter((c) => c === 'oui').length,
     non: Object.values(choice).filter((c) => c === 'non').length,
 }));
+// Décider alors qu'un évaluateur manque reste possible, mais il faut dire pourquoi.
+const incomplete = computed(() =>
+    pending.value.some(
+        (r) => choice[r.id] !== 'attente' && r.evaluators < r.expected,
+    ),
+);
 const submit = () => {
     if (
         !confirm(
@@ -286,10 +293,18 @@ const values = (row: any, c: any) =>
                                         class="champ min-w-40"
                                         :aria-label="`Décision pour ${r.full_name}`"
                                     >
-                                        <option value="oui">
+                                        <option
+                                            value="oui"
+                                            :disabled="!r.evaluators"
+                                        >
                                             Présélectionner
                                         </option>
-                                        <option value="non">Écarter</option>
+                                        <option
+                                            value="non"
+                                            :disabled="!r.evaluators"
+                                        >
+                                            Écarter
+                                        </option>
                                         <option value="attente">
                                             Laisser en examen
                                         </option>
@@ -329,6 +344,28 @@ const values = (row: any, c: any) =>
                     >
                         {{ form.errors.reason }}
                     </p>
+                    <template v-if="incomplete">
+                        <label
+                            for="incomplete_reason"
+                            class="text-sm font-medium"
+                            >Des évaluateurs n'ont pas noté certains de ces
+                            dossiers : pourquoi décider sans eux ?</label
+                        >
+                        <input
+                            id="incomplete_reason"
+                            v-model="form.incomplete_reason"
+                            class="champ"
+                            maxlength="300"
+                            required
+                        />
+                        <p
+                            v-if="form.errors.incomplete_reason"
+                            role="alert"
+                            class="text-sm text-red-700"
+                        >
+                            {{ form.errors.incomplete_reason }}
+                        </p>
+                    </template>
                     <button
                         type="submit"
                         class="btn-primaire"

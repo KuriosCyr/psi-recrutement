@@ -11,6 +11,7 @@ use App\Http\Requests\Internal\SaveGridRequest;
 use App\Models\AuditLog;
 use App\Models\CommitteeMember;
 use App\Models\ConflictDeclaration;
+use App\Models\InterviewScore;
 use App\Models\JobPosting;
 use App\Models\ScreeningScore;
 use App\Models\User;
@@ -86,7 +87,8 @@ class CommitteeController extends Controller
         Gate::authorize('manage', $posting);
         abort_unless($member->job_posting_id === $posting->id, 404);
 
-        if (ScreeningScore::query()->where('user_id', $member->user_id)->whereIn('application_id', $posting->applications()->select('id'))->exists()) {
+        $hasScored = fn (string $scores) => $scores::query()->where('user_id', $member->user_id)->whereIn('application_id', $posting->applications()->select('id'))->exists();
+        if ($hasScored(ScreeningScore::class) || $hasScored(InterviewScore::class)) {
             throw new BusinessRuleException('Ce membre a déjà saisi des notes : il ne peut plus être retiré du comité.');
         }
         AuditLog::record('comite.retrait', $posting, "{$member->user->name} retiré du comité de {$posting->reference}");

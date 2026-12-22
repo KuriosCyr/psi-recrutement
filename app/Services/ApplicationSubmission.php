@@ -12,8 +12,10 @@ use App\Models\AuditLog;
 use App\Models\Candidate;
 use App\Models\JobPosting;
 use App\Models\User;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 
 /** Dépôt d'une candidature : en ligne (avec ou sans compte) ou saisie par le RH (e-mail, papier). */
@@ -36,13 +38,38 @@ class ApplicationSubmission
         $identity['email'] = mb_strtolower(trim((string) $identity['email']));
 
         // Une seule candidature par personne et par avis (évite aussi les doubles envois sur connexion instable).
-        $already = $posting->applications()->where('status', '!=', ApplicationStatus::Desiste)
+        $existing = fn () => $posting->applications()->whereNull('withdrawn_at')->where('status', '!=', ApplicationStatus::Desiste)
             ->where(fn ($q) => $q->where('email', $identity['email'])->when($candidate, fn ($w) => $w->orWhere('candidate_id', $candidate->id)))
-            ->exists();
-        if ($already) {
-            throw new BusinessRuleException('Une candidature existe déjà pour cet avis avec cette adresse e-mail.');
+            ->first();
+        if ($application = $existing()) {
+            $this->refuseDuplicate($posting, $application);
         }
 
+        try {
+            return $this->store($posting, $data, $candidate, $identity);
+        } catch (UniqueConstraintViolationException $e) {
+            // Deux envois au même instant : la base n'en garde qu'un.
+            $this->refuseDuplicate($posting, $existing() ?? throw $e);
+        }
+    }
+
+    /**
+     * N'importe qui peut postuler avec l'adresse d'un autre. Le titulaire de l'adresse reçoit donc le lien de suivi
+     * du dossier existant : il peut le retirer puis déposer sa propre candidature.
+     */
+    private function refuseDuplicate(JobPosting $posting, Application $existing): never
+    {
+        RateLimiter::attempt("candidature-existante:{$existing->id}", 1, fn () => Notifier::send($existing->email, 'candidature_existante', [
+            'prenom' => $existing->first_name, 'nom' => $existing->last_name, 'poste' => $posting->title,
+            'reference' => $posting->reference, 'dossier' => $existing->reference,
+            'lien' => route('suivi.show', [$existing->reference, $existing->tracking_token]),
+        ]), 600);
+
+        throw new BusinessRuleException('Une candidature existe déjà pour cet avis avec cette adresse e-mail. Son lien de suivi vient d\'être envoyé à cette adresse : si vous n\'en êtes pas l\'auteur ou voulez la remplacer, retirez-la depuis ce lien puis postulez de nouveau.');
+    }
+
+    private function store(JobPosting $posting, array $data, ?Candidate $candidate, array $identity): Application
+    {
         return DB::transaction(function () use ($posting, $data, $candidate, $identity) {
             $application = $this->create($posting, [
                 ...$identity,
@@ -50,6 +77,7 @@ class ApplicationSubmission
                 'motivation' => $data['motivation'] ?? null,
                 'profile_snapshot' => $candidate?->profileSnapshot(),
                 'source' => ApplicationSource::EnLigne,
+                'active_key' => Application::activeKey($posting->id, $identity['email']),
                 'consent_at' => now(),
             ]);
 

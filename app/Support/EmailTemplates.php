@@ -20,6 +20,12 @@ class EmailTemplates
                 'body' => "Bonjour {{ prenom }},\n\nNous avons bien reçu votre candidature au poste **{{ poste }}** (référence {{ reference }}).\n\nVotre numéro de dossier est **{{ dossier }}**. Vous pouvez suivre votre dossier ici : {{ lien }}\n\nSeuls les candidats présélectionnés seront contactés pour la suite.\n\nCordialement,\nLes Ressources humaines",
                 'variables' => ['prenom', 'nom', 'poste', 'reference', 'dossier', 'lien'],
             ],
+            'candidature_existante' => [
+                'name' => 'Candidature déjà enregistrée avec cette adresse',
+                'subject' => 'Une candidature existe déjà avec votre adresse — {{ poste }}',
+                'body' => "Bonjour,\n\nUne nouvelle candidature au poste **{{ poste }}** (référence {{ reference }}) vient d'être tentée avec votre adresse e-mail. Le dossier **{{ dossier }}** y est déjà rattaché : une seule candidature est acceptée par adresse.\n\nVoir ou retirer ce dossier : {{ lien }}\n\nSi vous n'êtes pas à l'origine de ce dossier, ou si vous voulez le remplacer, retirez-le depuis ce lien (« Me désister »), puis postulez de nouveau avant la date limite.\n\nCordialement,\nLes Ressources humaines",
+                'variables' => ['prenom', 'nom', 'poste', 'reference', 'dossier', 'lien'],
+            ],
             'convocation' => [
                 'name' => 'Convocation à une épreuve',
                 'subject' => 'Convocation — {{ epreuve }} — {{ poste }}',

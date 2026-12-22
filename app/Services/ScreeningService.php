@@ -70,7 +70,7 @@ class ScreeningService
             throw new BusinessRuleException('Vous ne pouvez pas lever votre propre conflit d\'intérêts.');
         }
         $declaration->update(['has_conflict' => false, 'comment' => trim(($declaration->comment ? $declaration->comment.' — ' : '')."Levé par {$hr->name} : {$reason}")]);
-        AuditLog::record('conflit.levee', $declaration->application, "Conflit d'intérêts de {$declaration->user->name} levé sur le dossier {$declaration->application->reference}", ['motif' => $reason]);
+        AuditLog::record('conflit.levee', $declaration->application, "Conflit d'intérêts de {$declaration->user->name} levé sur le dossier {$declaration->application->reference}", ['membre' => $declaration->user->name, 'motif' => $reason]);
     }
 
     /** Refuse la notation si une règle n'est pas respectée. */

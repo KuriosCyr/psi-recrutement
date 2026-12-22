@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Enums\ApplicationStatus;
 use App\Enums\PostingStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Models\JobPosting;
 use App\Models\QcmAttempt;
 use App\Models\TestParticipation;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -55,6 +56,9 @@ class QcmService
         if ($attempt->submitted_at !== null) {
             throw new BusinessRuleException('Vos réponses ont déjà été enregistrées.');
         }
+        if ($attempt->participation->test->posting->status !== PostingStatus::Epreuves) {
+            throw new BusinessRuleException('Ce test est clos : vos réponses ne peuvent plus être enregistrées.');
+        }
         $late = now()->gt($attempt->deadline_at->addSeconds(self::GRACE_SECONDS));
 
         return $this->finalize($attempt, $late ? [] : $answers);
@@ -63,10 +67,19 @@ class QcmService
     /** Clôture les tentatives dont le temps est écoulé sans envoi : note zéro. */
     public function finalizeExpired(): int
     {
-        $expired = QcmAttempt::query()->whereNull('submitted_at')->where('deadline_at', '<', now()->subSeconds(self::GRACE_SECONDS))->with('participation.test')->get();
+        $expired = QcmAttempt::query()->whereNull('submitted_at')->where('deadline_at', '<', now()->subSeconds(self::GRACE_SECONDS))
+            // Un avis terminé ou annulé ne change plus.
+            ->whereHas('participation.test.posting', fn ($q) => $q->whereIn('status', [PostingStatus::Epreuves, PostingStatus::Deliberation]))
+            ->with('participation.test')->get();
         $expired->each(fn (QcmAttempt $attempt) => $this->finalize($attempt, []));
 
         return $expired->count();
+    }
+
+    /** Candidats en train de composer sur cet avis. */
+    public function running(JobPosting $posting): int
+    {
+        return QcmAttempt::query()->whereNull('submitted_at')->whereHas('participation.test', fn ($q) => $q->where('job_posting_id', $posting->id))->count();
     }
 
     /** Correction automatique : points des bonnes réponses ÷ total des points × barème de l'épreuve. */

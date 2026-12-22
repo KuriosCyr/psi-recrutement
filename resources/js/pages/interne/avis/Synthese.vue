@@ -141,7 +141,12 @@ const testCell = (row: any, id: number) =>
                                 <span
                                     v-else-if="!r.complete"
                                     class="block text-xs text-amber-800"
-                                    >Notes incomplètes</span
+                                    >Notes incomplètes<template
+                                        v-if="r.missing.length"
+                                    >
+                                        :
+                                        {{ r.missing.join(', ') }}</template
+                                    ></span
                                 >
                             </td>
                             <td>{{ r.screening ?? '—' }}</td>

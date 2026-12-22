@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Publique;
 
+use App\Enums\PostingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
 use App\Models\TestParticipation;
@@ -19,7 +20,8 @@ class QcmController extends Controller
         $participation = $this->find($token);
         $test = $participation->test;
         $attempt = $participation->attempt;
-        $running = $attempt && $attempt->submitted_at === null && now()->lte($attempt->deadline_at->addSeconds(QcmService::GRACE_SECONDS));
+        $open = $test->posting->status === PostingStatus::Epreuves;
+        $running = $open && $attempt && $attempt->submitted_at === null && now()->lte($attempt->deadline_at->addSeconds(QcmService::GRACE_SECONDS));
         $unavailable = null;
         if (! $attempt) {
             try {
@@ -27,6 +29,8 @@ class QcmController extends Controller
             } catch (BusinessRuleException $e) {
                 $unavailable = $e->getMessage();
             }
+        } elseif (! $open && $attempt->submitted_at === null) {
+            $unavailable = 'Ce test est clos.';
         }
 
         return Inertia::render('public/Qcm', [

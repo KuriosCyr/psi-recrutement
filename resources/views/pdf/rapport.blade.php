@@ -31,6 +31,20 @@
         </tbody>
     </table>
 
+    <h3>Conflits d'intérêts</h3>
+    @if ($r['conflicts'])
+        <table>
+            <thead><tr><th>Membre</th><th>Candidat concerné</th><th>Suite donnée</th></tr></thead>
+            <tbody>
+            @foreach ($r['conflicts'] as $c)
+                <tr><td>{{ $c['member'] }}</td><td>{{ $c['candidate'] }}<br><span class="petit">{{ $c['reference'] }}</span></td><td>{{ $c['outcome'] }}</td></tr>
+            @endforeach
+            </tbody>
+        </table>
+    @else
+        <p>Aucun conflit d'intérêts n'a été déclaré par les membres du comité.</p>
+    @endif
+
     <h2>3. Chronologie</h2>
     <table>
         @foreach ($r['chronology'] as $e)
@@ -67,7 +81,7 @@
         <li>Présélection sur 100 : moyenne des évaluateurs par critère, ramenée au barème, pondérée. Seuil de présélection : {{ $n($s['seuil_preselection']) }}/100.</li>
         <li>Épreuves sur 100 : notes ramenées au barème et pondérées. Absent = 0. Note sous le seuil d'une épreuve = non classable.</li>
         <li>Note finale = présélection × {{ $n($s['poids_preselection']) }} % + épreuves × {{ $n($s['poids_epreuves']) }} %.</li>
-        <li>Ex aequo : même rang. Évaluation à l'aveugle : chaque membre note sans voir les notes des autres.</li>
+        <li>Ex aequo : même rang. Évaluation à l'aveugle : chaque membre note sans voir les notes des autres.@if ($r['late_hr_evaluators']) <strong>Exception : {{ implode(', ', $r['late_hr_evaluators']) }}, membre de l'équipe RH, a rejoint le jury après les premières notes et a pu les consulter.</strong>@endif</li>
     </ul>
     <h3>Grille de présélection</h3>
     <table>
@@ -93,7 +107,7 @@
     </table>
 
     <h2>6. Classement complet</h2>
-    <table>
+    <table class="classement">
         <thead>
             <tr>
                 <th class="n">Rang</th><th>Candidat</th><th class="n">Présél. /100</th>
@@ -111,7 +125,8 @@
                 <td class="n">{{ $n($row['tests_score']) }}</td>
                 <td class="n"><strong>{{ $n($row['final']) }}</strong></td>
                 <td>{{ $row['status_label'] }}@if ($row['reserve_rank']) n° {{ $row['reserve_rank'] }}@endif
-                    @if (! $row['classable'])<br><span class="petit">Non classable : sous le seuil ou absent ({{ implode(', ', $row['reasons']) }})</span>@endif</td>
+                    @if (! $row['classable'])<br><span class="petit">Non classable : sous le seuil ou absent ({{ implode(', ', $row['reasons']) }})</span>@endif
+                    @if ($row['missing'])<br><span class="petit">Notes incomplètes ({{ implode(', ', $row['missing']) }})</span>@endif</td>
             </tr>
         @empty
             <tr><td colspan="{{ 6 + count($r['method']['tests']) }}">Aucun candidat présélectionné.</td></tr>
@@ -125,11 +140,14 @@
 
     <h2>8. Signatures</h2>
     <table class="signature">
-        <tr>
-            @foreach (collect($r['committee'])->where('role', '!=', 'Observateur')->take(4) as $m)
-                <td>{{ $m['role'] }}<br><strong>{{ $m['name'] }}</strong></td>
-            @endforeach
-        </tr>
+        @foreach (collect($r['committee'])->where('role', '!=', 'Observateur')->chunk(3) as $line)
+            <tr>
+                @foreach ($line as $m)
+                    <td style="width:33%">{{ $m['role'] }}<br><strong>{{ $m['name'] }}</strong></td>
+                @endforeach
+                @for ($i = $line->count(); $i < 3; $i++)<td style="width:33%"></td>@endfor
+            </tr>
+        @endforeach
     </table>
     <table class="signature"><tr><td style="width:50%">Le Directeur / la Directrice des Ressources humaines<br><span class="petit">Date et signature</span></td><td>Le Représentant / la Représentante de PSI Bénin<br><span class="petit">Date et signature</span></td></tr></table>
 @endsection

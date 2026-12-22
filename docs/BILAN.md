@@ -2,7 +2,7 @@
 
 Ce document ne masque rien. Il est écrit pour que le DRH et le chef de projet sachent exactement où en est la plateforme avant de la mettre entre les mains de vrais candidats.
 
-> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. La suite compte désormais 360 tests (2 675 assertions), verts sur SQLite et sur MySQL 8.0. Le reste de ce document décrit la livraison d'origine.
+> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. Quatorze défauts importants l'ont été ensuite : décisions sans notes, entretien incomplet présenté comme complet, note perdue après une absence cochée par erreur, retrait d'un membre qui a noté, QCM modifiable ou accepté après coup, refus devinable par le candidat, adresse d'autrui bloquée, doublons simultanés, DRH validant sa propre demande, avis sans demande validée, PV muet sur les conflits, connexion Microsoft ouverte à toute organisation, intégration continue cassée, failles connues de Fortify. La suite compte désormais 391 tests, verts sur SQLite et sur MySQL 8.0. Le reste de ce document décrit la livraison d'origine.
 
 ## En une phrase
 
@@ -104,7 +104,7 @@ Le plancher vient de la pile imposée : Vue + Inertia pèsent à eux seuls 324 K
 ## 6. Environnement de construction
 
 - **Packagist n'était pas joignable.** Les 151 dépendances PHP ont été récupérées directement sur GitHub, aux versions que Composer aurait choisies. `composer.lock` a ensuite été réécrit avec les adresses de téléchargement habituelles. Une installation complète à partir de ce fichier (les 151 paquets), sur un clone neuf et en mode source, a réussi, suivie des 334 tests ; seul le mode par défaut (téléchargement d'archives) n'a pas pu être rejoué ici. En cas de souci : supprimez `composer.lock` et lancez `composer update`.
-- **`laravel/fortify` est fixé à `~1.36.0`** parce que les versions suivantes exigent un paquet introuvable dans cet environnement. Sur un poste normal, la contrainte peut être desserrée.
+- **`laravel/fortify`** est passé de `~1.36.0` à `^1.45` pour corriger deux failles connues. Le paquet `laravel/passkeys` qu'il installe n'est pas activé.
 - Le kit de démarrage utilisé est la dernière version Laravel 12 de `laravel/vue-starter-kit` (la branche principale est passée à Laravel 13 et Inertia 3).
 - L'inscription libre du personnel et l'auto-suppression de compte du kit ont été retirées : les comptes du personnel sont créés et désactivés par l'administrateur.
 

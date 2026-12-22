@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Internal;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\User;
+use App\Support\MicrosoftLogin;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -17,11 +18,19 @@ class MicrosoftController extends Controller
 {
     public function redirect(): SymfonyRedirect
     {
-        return Socialite::driver('microsoft')->redirect();
+        return MicrosoftLogin::enabled() ? Socialite::driver('microsoft')->redirect() : $this->unavailable();
+    }
+
+    private function unavailable(): RedirectResponse
+    {
+        return redirect()->route('login')->with('status', 'La connexion Microsoft n\'est pas configurée. Utilisez votre adresse e-mail.');
     }
 
     public function callback(Request $request): RedirectResponse
     {
+        if (! MicrosoftLogin::enabled()) {
+            return $this->unavailable();
+        }
         try {
             $microsoft = Socialite::driver('microsoft')->user();
         } catch (Throwable) {

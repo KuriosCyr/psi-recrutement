@@ -6,6 +6,7 @@ const props = defineProps<{
     posting: any;
     counts: any;
     transitions: { value: string; label: string }[];
+    needsDrh: boolean;
     can: { manage: boolean };
 }>();
 const base = `/interne/avis/${props.posting.id}`;
@@ -58,6 +59,10 @@ const go = (status: string) => {
             >
                 {{ actionLabels[t.value] ?? t.label }}
             </button>
+            <p v-if="needsDrh" class="w-full text-sm text-muted-foreground">
+                Cet avis ne vient pas d'une demande de recrutement validée :
+                seul le DRH peut le publier.
+            </p>
             <p
                 v-if="posting.status === 'deliberation'"
                 class="w-full text-sm text-muted-foreground"

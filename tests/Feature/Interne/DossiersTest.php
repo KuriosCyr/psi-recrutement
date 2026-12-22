@@ -105,8 +105,10 @@ it('change le statut d\'un dossier par la machine à états et refuse le reste',
 });
 
 it('applique une action en masse et ignore les dossiers non éligibles ou d\'un autre avis', function () {
-    $posting = avis(PostingStatus::Preselection);
+    [$posting] = avisAvecGrille();
     $ok = [dossier($posting, S::EnExamen), dossier($posting, S::EnExamen)];
+    $membre = membre($posting);
+    collect($ok)->each(fn ($a) => noter($membre, $a, true, 8, 4));
     $desiste = dossier($posting, S::Desiste);
     $ailleurs = dossier(avis(PostingStatus::Preselection), S::EnExamen);
 

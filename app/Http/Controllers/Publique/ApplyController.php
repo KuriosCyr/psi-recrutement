@@ -38,7 +38,7 @@ class ApplyController extends Controller
                 'email' => $candidate->email,
                 'phone' => $candidate->phone,
                 'documents' => $candidate->documents()->latest()->get()->map(fn ($d) => ['id' => $d->id, 'name' => $d->original_name, 'type' => $d->type->value, 'type_label' => $d->type->label()]),
-                'already_applied' => $posting->applications()->where('candidate_id', $candidate->id)->where('status', '!=', ApplicationStatus::Desiste)->exists(),
+                'already_applied' => $posting->applications()->where('candidate_id', $candidate->id)->whereNull('withdrawn_at')->where('status', '!=', ApplicationStatus::Desiste)->exists(),
             ] : null,
             'upload' => ['maxMb' => DocumentService::maxKilobytes() / 1024, 'extensions' => DocumentService::EXTENSIONS],
             'documentTypes' => DocumentType::options(),
@@ -69,7 +69,7 @@ class ApplyController extends Controller
 
     public function withdraw(string $reference, string $token, ApplicationStateMachine $machine): RedirectResponse
     {
-        $machine->transition($this->tracked($reference, $token), ApplicationStatus::Desiste, null, 'Désistement du candidat', 'Candidat');
+        $machine->withdraw($this->tracked($reference, $token));
 
         return back()->with('success', 'Votre désistement est enregistré.');
     }
