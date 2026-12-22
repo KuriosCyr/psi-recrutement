@@ -24,7 +24,9 @@ const copy = async () => {
         </nav>
 
         <article class="space-y-4">
-            <header class="rounded-lg bg-[var(--psi-fond-doux)] p-4">
+            <header
+                class="rounded-lg border-l-4 border-l-[var(--psi-accent)] bg-[var(--psi-fond-doux)] p-4"
+            >
                 <p class="text-xs text-neutral-600">
                     {{ p.type }} · Réf. {{ p.reference }}
                 </p>

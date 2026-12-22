@@ -8,10 +8,10 @@ class DatabaseSeeder extends Seeder
 {
     /**
      * Par défaut : jeu de démonstration complet (données fictives).
-     * En production, utilisez plutôt : php artisan db:seed --class=InitialSeeder
+     * En production (APP_ENV=production) : mise en service réelle, jamais la démonstration.
      */
     public function run(): void
     {
-        $this->call(DemoSeeder::class);
+        $this->call(app()->isProduction() ? InitialSeeder::class : DemoSeeder::class);
     }
 }

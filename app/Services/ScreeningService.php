@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\DB;
 /** Travail du comité de présélection : conflits d'intérêts, notation, avancement, relances. */
 class ScreeningService
 {
+    public function __construct(private TestService $tests, private ScoringRules $rules) {}
+
     /** Dossiers soumis à l'évaluation du comité : ceux en examen. */
     public function evaluable(JobPosting $posting): HasMany
     {
@@ -55,6 +57,7 @@ class ScreeningService
                     // Les notes éventuellement déjà saisies sur ce candidat sont retirées, et c'est tracé.
                     $removed = ScreeningScore::query()->where('user_id', $user->id)->where('application_id', $application->id)->delete();
                     $removed += InterviewScore::query()->where('user_id', $user->id)->where('application_id', $application->id)->delete();
+                    $this->tests->refreshInterviewScores($application);
                     AuditLog::record('conflit.declaration', $application, "{$user->name} déclare un conflit d'intérêts sur le dossier {$application->reference}", ['notes_retirees' => $removed]);
                 }
             }
@@ -63,8 +66,11 @@ class ScreeningService
 
     public function liftConflict(ConflictDeclaration $declaration, User $hr, string $reason): void
     {
+        if ($declaration->user_id === $hr->id) {
+            throw new BusinessRuleException('Vous ne pouvez pas lever votre propre conflit d\'intérêts.');
+        }
         $declaration->update(['has_conflict' => false, 'comment' => trim(($declaration->comment ? $declaration->comment.' — ' : '')."Levé par {$hr->name} : {$reason}")]);
-        AuditLog::record('conflit.levee', $declaration->application, "Conflit d'intérêts de {$declaration->user->name} levé sur le dossier {$declaration->application->reference}", ['motif' => $reason]);
+        AuditLog::record('conflit.levee', $declaration->application, "Conflit d'intérêts de {$declaration->user->name} levé sur le dossier {$declaration->application->reference}", ['membre' => $declaration->user->name, 'motif' => $reason]);
     }
 
     /** Refuse la notation si une règle n'est pas respectée. */
@@ -112,6 +118,7 @@ class ScreeningService
                     ],
                 );
             }
+            $this->rules->lock($posting);
             if (! $posting->isGridLocked()) {
                 $posting->forceFill(['grid_locked_at' => now()])->save();
                 AuditLog::record('grille.verrouillage', $posting, "Grille de présélection de {$posting->reference} verrouillée (première note saisie)");

@@ -74,7 +74,11 @@ const search = () =>
                         <td class="whitespace-nowrap">{{ p.reference }}</td>
                         <td>
                             <Link
-                                :href="`/interne/avis/${p.id}`"
+                                :href="
+                                    p.can_open
+                                        ? `/interne/avis/${p.id}`
+                                        : `/interne/avis/${p.id}/evaluation`
+                                "
                                 class="lien"
                                 >{{ p.title }}</Link><br /><span
                                 class="text-xs text-muted-foreground"
@@ -88,10 +92,12 @@ const search = () =>
                         </td>
                         <td>
                             <Link
+                                v-if="p.can_open"
                                 :href="`/interne/avis/${p.id}/dossiers`"
                                 class="lien"
                                 >{{ p.applications_count }}</Link
                             >
+                            <span v-else>{{ p.applications_count }}</span>
                         </td>
                         <td>
                             <StatutBadge

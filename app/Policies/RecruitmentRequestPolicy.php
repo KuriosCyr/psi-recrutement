@@ -31,9 +31,10 @@ class RecruitmentRequestPolicy
             && in_array($request->status, [RequestStatus::Brouillon, RequestStatus::Rejetee], true);
     }
 
+    /** Un DRH ne se prononce pas sur sa propre demande : un autre DRH doit le faire. */
     public function decide(User $user, RecruitmentRequest $request): bool
     {
-        return $user->isDrh() && $request->status === RequestStatus::Soumise;
+        return $user->isDrh() && $request->user_id !== $user->id && $request->status === RequestStatus::Soumise;
     }
 
     public function convert(User $user, RecruitmentRequest $request): bool

@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\PostingStatus;
 use App\Models\Application;
 use App\Models\AuditLog;
 use App\Models\Setting;
@@ -35,6 +36,7 @@ class Anonymizer
 
             $application->forceFill([
                 'candidate_id' => null,
+                'active_key' => null,
                 'first_name' => 'Anonyme',
                 'last_name' => 'n° '.$application->id,
                 'email' => null,
@@ -54,7 +56,9 @@ class Anonymizer
 
     /**
      * Tâche planifiée : anonymise les dossiers non retenus (écartés, non retenus, désistés,
-     * réserve non appelée) dont la dernière décision date de plus de N mois.
+     * réserve non appelée) des avis finis depuis plus de N mois. Le délai part de la fin de l'avis :
+     * une écriture technique sur le dossier ne le repousse pas. Personne n'est recruté sur un avis annulé,
+     * donc un dossier « retenu » y suit la même règle.
      */
     public function anonymizeExpired(): int
     {
@@ -62,9 +66,9 @@ class Anonymizer
         $count = 0;
 
         Application::query()->whereNull('anonymized_at')
-            ->where('status', '!=', ApplicationStatus::Retenu)
-            ->where('updated_at', '<', now()->subMonths($months))
-            ->whereHas('posting', fn ($q) => $q->whereIn('status', ['termine', 'annule']))
+            ->whereHas('posting', fn ($q) => $q->whereIn('status', [PostingStatus::Termine, PostingStatus::Annule])->where('ended_at', '<', now()->subMonths($months)))
+            ->where(fn ($q) => $q->where('status', '!=', ApplicationStatus::Retenu)
+                ->orWhereHas('posting', fn ($p) => $p->where('status', PostingStatus::Annule)))
             ->with('documents')
             ->chunkById(100, function ($applications) use (&$count, $months) {
                 foreach ($applications as $application) {

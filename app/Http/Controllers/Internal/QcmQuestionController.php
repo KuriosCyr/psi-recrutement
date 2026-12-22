@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers\Internal;
 
+use App\Exceptions\BusinessRuleException;
 use App\Http\Controllers\Controller;
+use App\Models\QcmAttempt;
 use App\Models\QcmQuestion;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +41,11 @@ class QcmQuestionController extends Controller
     public function update(Request $request, QcmQuestion $question): RedirectResponse
     {
         Gate::authorize('hr');
-        $question->update($this->validated($request));
+        $question->fill($this->validated($request));
+        if ($question->isDirty(['text', 'options', 'correct_option', 'points']) && $this->alreadyTaken($question)) {
+            throw new BusinessRuleException('Un candidat a déjà répondu à cette question : son contenu et son corrigé sont figés. Créez une nouvelle question pour les prochains tests.');
+        }
+        $question->save();
 
         return back()->with('success', 'Question mise à jour.');
     }
@@ -53,6 +59,13 @@ class QcmQuestionController extends Controller
             : $question->delete();
 
         return back()->with('success', 'Question retirée de la banque.');
+    }
+
+    private function alreadyTaken(QcmQuestion $question): bool
+    {
+        $testIds = DB::table('qcm_question_test')->where('qcm_question_id', $question->id)->select('test_id');
+
+        return QcmAttempt::query()->whereHas('participation', fn ($q) => $q->whereIn('test_id', $testIds))->exists();
     }
 
     private function validated(Request $request): array

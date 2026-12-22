@@ -15,11 +15,13 @@ use App\Models\QcmAttempt;
 use App\Models\QcmQuestion;
 use App\Models\Test;
 use App\Services\QcmService;
+use App\Services\ScoringRules;
 use App\Services\TestService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response as HttpResponse;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,19 +45,22 @@ class TestController extends Controller
 
     public function store(SaveTestRequest $request, JobPosting $posting): RedirectResponse
     {
-        $test = $posting->tests()->create([...$request->validated(), 'position' => (int) $posting->tests()->max('position') + 1]);
+        $test = $posting->tests()->create([...$request->safe()->except('rules_reason'), 'position' => (int) $posting->tests()->max('position') + 1]);
         AuditLog::record('epreuve.creation', $test, "Épreuve « {$test->title} » créée pour {$posting->reference}");
 
         return redirect()->route('epreuves.show', $test)->with('success', 'Épreuve créée.');
     }
 
-    public function update(SaveTestRequest $request, Test $test): RedirectResponse
+    public function update(SaveTestRequest $request, Test $test, ScoringRules $rules): RedirectResponse
     {
-        $data = $request->validated();
+        $data = $request->safe()->except('rules_reason');
         if ($test->participations()->exists() && $data['type'] !== $test->type->value) {
             throw new BusinessRuleException('Le type d\'une épreuve ne peut plus changer une fois des candidats convoqués.');
         }
-        $test->update($data);
+        DB::transaction(function () use ($rules, $test, $data, $request) {
+            $rules->checkTestChange($test, $data, $request->user(), $request->validated('rules_reason'));
+            $test->update($data);
+        });
 
         return back()->with('success', 'Épreuve mise à jour.');
     }
@@ -67,12 +72,13 @@ class TestController extends Controller
             throw new BusinessRuleException('Cette épreuve a des candidats convoqués ou notés : elle ne peut plus être supprimée.');
         }
         $posting = $test->posting;
+        AuditLog::record('epreuve.suppression', $test, "Épreuve « {$test->title} » supprimée de {$posting->reference}");
         $test->delete();
 
         return redirect()->route('epreuves.index', $posting)->with('success', 'Épreuve supprimée.');
     }
 
-    public function show(Request $request, Test $test, QcmService $qcm): Response
+    public function show(Request $request, Test $test, QcmService $qcm, ScoringRules $rules): Response
     {
         $posting = $test->posting;
         Gate::authorize('view', $posting);
@@ -107,6 +113,7 @@ class TestController extends Controller
                 ];
             }),
             'questions' => $test->interviewQuestions->map->only(['id', 'label', 'max_score']),
+            'rulesLocked' => $rules->testsScored($posting),
             'questionsLocked' => $interviewers->isNotEmpty(),
             'qcm' => $test->type === TestType::Qcm ? [
                 'selected' => $test->qcmQuestions->pluck('id'),

@@ -15,6 +15,7 @@ import { request } from '@/routes/password';
 defineProps<{
     status?: string;
     canResetPassword: boolean;
+    microsoft: boolean;
 }>();
 </script>
 
@@ -34,6 +35,7 @@ defineProps<{
         </div>
 
         <a
+            v-if="microsoft"
             href="/interne/auth/microsoft"
             class="btn-secondaire w-full"
             data-test="microsoft-button"
@@ -47,7 +49,7 @@ defineProps<{
             Se connecter avec Microsoft
         </a>
 
-        <p class="text-center text-xs text-muted-foreground">
+        <p v-if="microsoft" class="text-center text-xs text-muted-foreground">
             ou avec votre adresse e-mail
         </p>
 

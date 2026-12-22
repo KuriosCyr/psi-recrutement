@@ -2,6 +2,8 @@
 
 Ce document ne masque rien. Il est écrit pour que le DRH et le chef de projet sachent exactement où en est la plateforme avant de la mettre entre les mains de vrais candidats.
 
+> **Mise à jour après revue (décembre 2026).** Sept défauts bloquants ont été corrigés : note d'un membre en conflit comptée à l'entretien, rapport périmé validable, règles modifiables après les notes, avis sans épreuve impossible à conclure, pièces ouvertes malgré un conflit, décisions hors délibération, RH évaluateur et gestionnaire du même avis. Quatorze défauts importants l'ont été ensuite : décisions sans notes, entretien incomplet présenté comme complet, note perdue après une absence cochée par erreur, retrait d'un membre qui a noté, QCM modifiable ou accepté après coup, refus devinable par le candidat, adresse d'autrui bloquée, doublons simultanés, DRH validant sa propre demande, avis sans demande validée, PV muet sur les conflits, connexion Microsoft ouverte à toute organisation, intégration continue cassée, failles connues de Fortify. La suite compte désormais 391 tests, verts sur SQLite et sur MySQL 8.0. Le reste de ce document décrit la livraison d'origine.
+
 ## En une phrase
 
 Les neuf modules demandés sont développés et testés (334 tests automatiques, tous verts ; parcours complets rejoués dans un vrai navigateur). **Ce n'est pas pour autant « prêt pour la production » : la plateforme n'a jamais tourné sur MySQL, ni sur WAMP, ni avec un vrai serveur d'e-mails, ni avec un vrai annuaire Microsoft.** Ces quatre vérifications, plus une recette par de vrais utilisateurs RH, sont à faire avant toute ouverture au public.
@@ -36,9 +38,9 @@ Répartition des 300 tests Pest : règles de calcul (48) ; statuts, machine à �
 | 6. Épreuves | Fait | Test écrit, pratique, entretien, QCM ; convocations (gabarit modifiable), rappel la veille, émargement PDF, notes en masse, absences, grille d'entretien par membre avec moyenne, banque de questions et QCM chronométré à tentative unique |
 | 7. Synthèse, décision, rapport | Fait | Service de calcul isolé et testé, règles paramétrables par avis, machine à états journalisée, PV PDF versionné et figé, validation DRH qui clôt l'avis, e-mails de réponse, export SIRH JSON (avec pièces) et Excel |
 | 8. Pilotage | Fait | Avis par étape, délai moyen, candidatures par avis et par source, taux de femmes par étape, évaluations en retard, export Excel |
-| 9. Administration | Fait | Utilisateurs et rôles, modèles d'e-mails, paramètres, journal d'audit filtrable, anonymisation planifiée (N mois, 24 par défaut) |
+| 9. Administration | Fait | Utilisateurs et rôles, modèles d'e-mails, paramètres, journal d'audit filtrable (le détail des recrutements est réservé au DRH), anonymisation planifiée (N mois, 24 par défaut) |
 
-Exigences transverses : policies ou contrôle de rôle sur toutes les routes internes (un test parcourt la table des routes), CSRF, limitation de débit sur l'inscription, la connexion, la candidature et les téléversements, piège à robots, aucun fichier candidat sous `public/`, aucun secret dans le dépôt, en-têtes de sécurité, français partout, logo et couleurs en emplacements clairement marqués.
+Exigences transverses : policies ou contrôle de rôle sur toutes les routes internes (un test parcourt la table des routes), CSRF, limitation de débit sur l'inscription, la connexion, la candidature et les téléversements, piège à robots, aucun fichier candidat sous `public/`, aucun secret dans le dépôt, en-têtes de sécurité, français partout, logo et couleurs de PSI Bénin.
 
 ## 3. Ce qui n'a PAS pu être vérifié
 
@@ -58,7 +60,7 @@ Exigences transverses : policies ou contrôle de rôle sur toutes les routes int
 | Détail d'un avis | 437 Ko | **134 Ko** |
 | Formulaire de candidature | 450 Ko | **139 Ko** |
 
-(JavaScript + CSS ; il faut ajouter environ 10 Ko pour la page elle-même. Aucune image hormis le logo, 1 Ko. Aucune police téléchargée.)
+(JavaScript + CSS ; il faut ajouter environ 10 Ko pour la page elle-même. Aucune image hormis le logo, 2 Ko. Aucune police téléchargée.)
 
 L'objectif de 300 Ko est **tenu avec la compression, pas sans**. La compression est configurée dans `public/.htaccess` et dans l'exemple Nginx du README, mais elle dépend de modules à activer sur le serveur : **vérifiez-la** (liste de contrôle du README). À partir de la deuxième page, le navigateur a tout en cache et ne télécharge plus que quelques Ko.
 
@@ -102,7 +104,7 @@ Le plancher vient de la pile imposée : Vue + Inertia pèsent à eux seuls 324 K
 ## 6. Environnement de construction
 
 - **Packagist n'était pas joignable.** Les 151 dépendances PHP ont été récupérées directement sur GitHub, aux versions que Composer aurait choisies. `composer.lock` a ensuite été réécrit avec les adresses de téléchargement habituelles. Une installation complète à partir de ce fichier (les 151 paquets), sur un clone neuf et en mode source, a réussi, suivie des 334 tests ; seul le mode par défaut (téléchargement d'archives) n'a pas pu être rejoué ici. En cas de souci : supprimez `composer.lock` et lancez `composer update`.
-- **`laravel/fortify` est fixé à `~1.36.0`** parce que les versions suivantes exigent un paquet introuvable dans cet environnement. Sur un poste normal, la contrainte peut être desserrée.
+- **`laravel/fortify`** est passé de `~1.36.0` à `^1.45` pour corriger deux failles connues. Le paquet `laravel/passkeys` qu'il installe n'est pas activé.
 - Le kit de démarrage utilisé est la dernière version Laravel 12 de `laravel/vue-starter-kit` (la branche principale est passée à Laravel 13 et Inertia 3).
 - L'inscription libre du personnel et l'auto-suppression de compte du kit ont été retirées : les comptes du personnel sont créés et désactivés par l'administrateur.
 
@@ -112,14 +114,14 @@ Les choix de calcul sont listés dans `docs/REGLES-DE-CALCUL.md` (10 points). S'
 
 | # | Sujet | Choix actuel | Pourquoi c'est à vous de décider |
 |---|---|---|---|
-| 1 | Rôle Admin | Gère comptes, paramètres et journal, mais **ne voit aucun dossier candidat** | Moindre privilège ; mais un admin peut se donner un autre rôle, et c'est tracé |
+| 1 | Rôle Admin | Gère comptes, paramètres et journal, mais **ne voit aucun dossier candidat** ; dans le journal, le détail des actions de recrutement lui est masqué | Moindre privilège ; mais un admin peut se donner un autre rôle, et c'est tracé |
 | 2 | Manager | Ne voit que ses demandes, et les dossiers des avis où il siège au comité | Un manager peut vouloir suivre « son » recrutement sans siéger |
 | 3 | Observateur | Voit les dossiers, ne note pas, ne déclare pas de conflit | |
-| 4 | Conflit d'intérêts | Un membre ne peut pas lever son propre conflit ; seul le RH le peut, avec motif | |
+| 4 | Conflit d'intérêts | Personne ne lève son propre conflit, RH et DRH compris ; un autre RH le fait, avec motif | Il faut au moins deux personnes RH/DRH, dont un DRH qui n'évalue pas |
 | 5 | Écart important entre évaluateurs | Signalé, ne bloque pas | Voulez-vous une discussion obligatoire avant validation ? |
 | 6 | Statut vu par le candidat | « En cours d'examen » jusqu'à la notification finale, même s'il est écarté tôt | Prévenir plus tôt les écartés est plus respectueux, mais fige la décision |
-| 7 | Réponses aux candidats | Envoyées à la validation du rapport si le DRH laisse la case cochée | Relisez les trois modèles avant le premier envoi |
-| 8 | Durée de conservation | 24 mois, sur les avis terminés ou annulés ; la liste de réserve est anonymisée aussi | Durée et périmètre à confirmer avec l'APDP |
+| 7 | Réponses aux candidats | Envoyées à la validation du rapport si le DRH laisse la case cochée ; sur un avis annulé, un RH les envoie depuis la synthèse | Relisez les quatre modèles avant le premier envoi |
+| 8 | Durée de conservation | 24 mois à partir de la fin de l'avis (rapport validé ou annulation) ; la liste de réserve est anonymisée aussi | Durée et périmètre à confirmer avec l'APDP |
 | 9 | Noms dans le PV | Conservés sans limite | Archive nécessaire ou donnée à purger ? |
 | 10 | Suppression de compte par un candidat | Désistement et anonymisation immédiate de ses dossiers ; un dossier « retenu » est conservé | |
 | 11 | Genre | Facultatif, « non précisé » accepté, utilisé seulement pour les statistiques | Les taux de femmes sont donc calculés sur des données partielles |
@@ -149,5 +151,5 @@ Vous demandez d'être contredit. Voici les points où le cahier des charges me p
 3. Vérifier la compression (section 4).
 4. Faire jouer un recrutement à blanc par deux RH, un manager et trois membres de comité.
 5. Trancher les décisions des sections 7 et 8, et celles de `REGLES-DE-CALCUL.md`.
-6. Remplacer logo, couleurs et texte de protection des données.
+6. Confirmer les couleurs avec la charte officielle (elles sont relevées sur le logo) et remplacer le texte de protection des données.
 7. Faire relire la sécurité par un tiers avant d'ouvrir le portail.

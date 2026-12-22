@@ -5,6 +5,7 @@ use App\Enums\ApplicationStatus as S;
 use App\Enums\PostingStatus;
 use App\Models\Application;
 use App\Models\Document;
+use App\Services\ScreeningService;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use PhpOffice\PhpSpreadsheet\IOFactory;
@@ -104,8 +105,10 @@ it('change le statut d\'un dossier par la machine à états et refuse le reste',
 });
 
 it('applique une action en masse et ignore les dossiers non éligibles ou d\'un autre avis', function () {
-    $posting = avis(PostingStatus::Preselection);
+    [$posting] = avisAvecGrille();
     $ok = [dossier($posting, S::EnExamen), dossier($posting, S::EnExamen)];
+    $membre = membre($posting);
+    collect($ok)->each(fn ($a) => noter($membre, $a, true, 8, 4));
     $desiste = dossier($posting, S::Desiste);
     $ailleurs = dossier(avis(PostingStatus::Preselection), S::EnExamen);
 
@@ -155,9 +158,12 @@ it('ne sert une pièce qu\'aux membres du comité de l\'avis concerné', functio
     Storage::disk('local')->put('candidats/cv.pdf', '%PDF-1.4 test');
     $posting = avis(PostingStatus::Preselection);
     $document = Document::factory()->create(['path' => 'candidats/cv.pdf']);
-    dossier($posting, S::EnExamen)->documents()->attach($document->id);
+    $application = dossier($posting, S::EnExamen);
+    $application->documents()->attach($document->id);
+    $membre = membre($posting);
+    app(ScreeningService::class)->declareConflicts($posting, $membre, [$application->id => ['has_conflict' => false]]);
 
-    $this->actingAs(membre($posting))->get("/interne/documents/{$document->id}")->assertOk();
+    $this->actingAs($membre)->get("/interne/documents/{$document->id}")->assertOk();
     $this->actingAs(membre(avis(PostingStatus::Preselection)))->get("/interne/documents/{$document->id}")->assertForbidden();
     $this->actingAs(manager())->get("/interne/documents/{$document->id}")->assertForbidden();
     $this->actingAs(admin())->get("/interne/documents/{$document->id}")->assertForbidden();

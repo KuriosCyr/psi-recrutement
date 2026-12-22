@@ -7,6 +7,7 @@ use App\Enums\CommitteeRole;
 use App\Enums\CriterionType;
 use App\Enums\PostingStatus;
 use App\Enums\PostingType;
+use App\Enums\RequestStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\AuditLog;
 use App\Models\JobPosting;
@@ -18,7 +19,7 @@ use Illuminate\Support\Str;
 /** Cycle de vie d'un avis : création, référence, changements d'étape et leurs effets. */
 class PostingWorkflow
 {
-    public function __construct(private ApplicationStateMachine $machine) {}
+    public function __construct(private ApplicationStateMachine $machine, private QcmService $qcm) {}
 
     /** Référence lisible et unique : PSI-BJ-2026-007. */
     public function nextReference(): string
@@ -81,15 +82,26 @@ class PostingWorkflow
         if ($to === PostingStatus::Publie && ($posting->closes_at === null || $posting->closes_at->isPast())) {
             throw new BusinessRuleException('Indiquez une date de clôture à venir avant de publier l\'avis.');
         }
+        $withoutRequest = $to === PostingStatus::Publie && $this->lacksApprovedRequest($posting);
+        if ($withoutRequest && ! $actor->isDrh()) {
+            throw new BusinessRuleException('Cet avis ne vient pas d\'une demande de recrutement validée : seul le DRH peut le publier.');
+        }
         if ($to === PostingStatus::Preselection) {
             $this->guardScreeningReady($posting);
         }
+        if ($from === PostingStatus::Epreuves && $to === PostingStatus::Deliberation) {
+            $this->qcm->finalizeExpired();
+            if ($n = $this->qcm->running($posting)) {
+                throw new BusinessRuleException("{$n} candidat(s) passent encore un test en ligne. Attendez la fin du temps imparti avant d'ouvrir la délibération.");
+            }
+        }
 
-        return DB::transaction(function () use ($posting, $from, $to, $actor) {
+        return DB::transaction(function () use ($posting, $from, $to, $actor, $withoutRequest) {
             $posting->status = $to;
             match ($to) {
                 PostingStatus::Publie => $posting->published_at ??= now(),
                 PostingStatus::Cloture => $posting->closed_at = now(),
+                PostingStatus::Termine, PostingStatus::Annule => $posting->ended_at = now(),
                 default => null,
             };
             $posting->save();
@@ -100,10 +112,19 @@ class PostingWorkflow
                     ->each(fn ($a) => $this->machine->transition($a->setRelation('posting', $posting), ApplicationStatus::EnExamen, $actor, 'Ouverture de la présélection'));
             }
 
+            if ($withoutRequest) {
+                AuditLog::record('avis.sans_demande', $posting, "Publication de {$posting->reference} autorisée par {$actor->name} (DRH) sans demande de recrutement validée");
+            }
             AuditLog::record('avis.etape', $posting, "Avis {$posting->reference} : {$from->label()} → {$to->label()}");
 
             return $posting;
         });
+    }
+
+    /** Premier passage en publication d'un avis qui ne vient pas d'une demande validée. */
+    public function lacksApprovedRequest(JobPosting $posting): bool
+    {
+        return $posting->published_at === null && $posting->request?->status !== RequestStatus::Validee;
     }
 
     /** La présélection exige une grille et au moins un évaluateur. */

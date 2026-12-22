@@ -68,6 +68,17 @@ class User extends Authenticatable
         return $this->committeeMemberships->firstWhere('job_posting_id', $posting->id);
     }
 
+    /**
+     * RH ou DRH qui peut gérer cet avis. Qui évalue des candidats ou a un conflit d'intérêts en cours
+     * sur l'un d'eux ne gère pas le même avis : il verrait les notes des autres et déciderait pour un proche.
+     */
+    public function handles(JobPosting $posting): bool
+    {
+        return $this->isHr()
+            && ! $this->membershipFor($posting)?->canScore()
+            && ! ConflictDeclaration::query()->where('user_id', $this->id)->where('job_posting_id', $posting->id)->where('has_conflict', true)->exists();
+    }
+
     public function sitsOn(JobPosting $posting): bool
     {
         return $this->membershipFor($posting) !== null;

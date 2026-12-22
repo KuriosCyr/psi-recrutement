@@ -8,6 +8,7 @@ use App\Models\AuditLog as Log;
 use App\Models\EmailTemplate;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\AuditAccess;
 use App\Support\EmailTemplates;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -96,18 +97,26 @@ class SettingsController extends Controller
             'du' => ['nullable', 'date'], 'au' => ['nullable', 'date'],
         ]);
 
+        $user = $request->user();
+
+        // La recherche ne porte que sur les descriptions lisibles : sinon elle révélerait le contenu des lignes masquées.
+        $logs = Log::query()
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w->where('actor', 'like', "%{$term}%")
+                ->orWhere(fn ($d) => AuditAccess::readable($d->where('description', 'like', "%{$term}%"), $user))))
+            ->when($filters['action'] ?? null, fn ($q, $a) => $q->where('action', 'like', $a.'%'))
+            ->when($filters['user_id'] ?? null, fn ($q, $id) => $q->where('user_id', $id))
+            ->when($filters['du'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', $d))
+            ->when($filters['au'] ?? null, fn ($q, $d) => $q->where('created_at', '<', date('Y-m-d', strtotime($d.' +1 day'))))
+            ->latest('id')->paginate(50)->withQueryString();
+        $readable = AuditAccess::readable(Log::query()->whereIn('id', $logs->pluck('id')), $user)->pluck('id')->flip();
+
         return Inertia::render('interne/admin/Audit', [
-            'logs' => Log::query()
-                ->when($filters['q'] ?? null, fn ($q, $term) => $q->where(fn ($w) => $w->where('description', 'like', "%{$term}%")->orWhere('actor', 'like', "%{$term}%")))
-                ->when($filters['action'] ?? null, fn ($q, $a) => $q->where('action', 'like', $a.'%'))
-                ->when($filters['user_id'] ?? null, fn ($q, $id) => $q->where('user_id', $id))
-                ->when($filters['du'] ?? null, fn ($q, $d) => $q->where('created_at', '>=', $d))
-                ->when($filters['au'] ?? null, fn ($q, $d) => $q->where('created_at', '<', date('Y-m-d', strtotime($d.' +1 day'))))
-                ->latest('id')->paginate(50)->withQueryString()
-                ->through(fn (Log $l) => [
-                    'id' => $l->id, 'at' => $l->created_at?->format('d/m/Y H:i:s'), 'actor' => $l->actor, 'action' => $l->action,
-                    'description' => $l->description, 'properties' => $l->properties, 'ip' => $l->ip,
-                ]),
+            'logs' => $logs->through(fn (Log $l) => [
+                'id' => $l->id, 'at' => $l->created_at?->format('d/m/Y H:i:s'), 'actor' => $l->actor, 'action' => $l->action, 'ip' => $l->ip,
+                'masked' => ! $readable->has($l->id),
+                'description' => $readable->has($l->id) ? $l->description : null,
+                'properties' => $readable->has($l->id) ? $l->properties : null,
+            ]),
             'families' => Log::query()->selectRaw('distinct action')->orderBy('action')->pluck('action')->map(fn ($a) => explode('.', $a)[0])->unique()->values(),
             'users' => User::query()->orderBy('name')->get(['id', 'name']),
             'filters' => (object) array_filter($filters),

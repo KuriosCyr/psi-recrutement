@@ -49,7 +49,7 @@ nano .env            # APP_URL, DB_*, MAIL_*, MICROSOFT_* (voir plus bas)
 mysql -u root -p -e "CREATE DATABASE psi_recrutement CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 php artisan migrate --force
 
-# 5a. Démonstration (données fictives, comptes ci-dessous)
+# 5a. Démonstration (données fictives, section 4 ; refusée si APP_ENV=production)
 php artisan db:seed --force
 # 5b. OU mise en service réelle (aucune donnée fictive, crée le premier administrateur)
 php artisan db:seed --class=InitialSeeder --force
@@ -111,7 +111,13 @@ php artisan db:seed
 
 ## 4. Comptes de démonstration
 
-Créés par `php artisan db:seed`. **Mot de passe pour tous : `password`.** Ces comptes n'existent que dans le jeu de démonstration : ne les chargez jamais en production.
+Créés par `php artisan db:seed`. Le mot de passe, commun à tous, s'affiche à la fin de la commande :
+
+- `APP_ENV=local` : **`password`** ;
+- autre valeur (par exemple `staging`, pour une démonstration en ligne) : mot de passe tiré au hasard ;
+- `APP_ENV=production` : la démonstration est refusée, et `db:seed` lance la mise en service réelle.
+
+Sur un serveur accessible en ligne, ne laissez donc jamais `APP_ENV=local`.
 
 | Rôle | Adresse | Où se connecter |
 |---|---|---|
@@ -194,7 +200,7 @@ MICROSOFT_REDIRECT_URI="${APP_URL}/interne/auth/microsoft/retour"
 
 7. `php artisan config:clear`, puis testez le bouton « Se connecter avec Microsoft ».
 
-Avec l'ID du locataire (et non `common`), seuls les comptes de votre organisation sont acceptés par Microsoft. Le secret a une date d'expiration : notez-la.
+L'ID du locataire est obligatoire : s'il est vide ou vaut `common`, `organizations` ou `consumers`, le bouton est masqué et la connexion Microsoft refusée. Avec lui, seuls les comptes de votre organisation sont acceptés par Microsoft. Le secret a une date d'expiration : notez-la.
 
 ## 8. Mise en production — liste de contrôle
 
@@ -203,15 +209,15 @@ Avec l'ID du locataire (et non `common`), seuls les comptes de votre organisatio
 - [ ] `MAIL_MAILER=smtp` configuré et testé (un e-mail réel reçu)
 - [ ] File d'attente et planificateur en service (sections 5 et 6)
 - [ ] `php artisan db:seed --class=InitialSeeder` (et **pas** le jeu de démonstration)
-- [ ] Logo et couleurs remplacés (section 9), texte « Protection des données » validé
+- [ ] Couleurs confirmées avec la charte officielle (section 9), texte « Protection des données » validé
 - [ ] Sauvegarde quotidienne de la base **et** du dossier `storage/app/private` (pièces des candidats, PV)
 - [ ] Compression active (vérifier l'en-tête `Content-Encoding: gzip` sur les fichiers `.js`)
 - [ ] Points ouverts de `docs/BILAN.md` traités
 
 ## 9. Logo et couleurs
 
-- **Logo** : remplacez `public/images/logo.svg` (même nom). Le fichier livré est un emplacement vide marqué « à remplacer ».
-- **Couleurs** : un seul fichier, `resources/css/theme-psi.css`. Les valeurs livrées sont des emplacements neutres. Après modification : `npm run build`.
+- **Logo** : logo PSI Bénin en place. Trois fichiers dans `public/images/` : `logo.png` (site), `logo-fond-blanc.png` (PDF, e-mails, moteurs de recherche) et `logo-partage.png` (aperçu WhatsApp et LinkedIn, 1200 × 630). Les icônes d'onglet sont `public/favicon.ico` et `public/apple-touch-icon.png`.
+- **Couleurs** : `resources/css/theme-psi.css` pour le site (puis `npm run build`), `resources/views/pdf/base.blade.php` pour les PDF, `resources/views/vendor/mail/html/themes/psi.css` pour les e-mails. Elles sont relevées sur le logo : à confirmer avec la charte officielle.
 
 ## 10. Qualité
 

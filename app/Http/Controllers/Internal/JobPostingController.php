@@ -14,6 +14,8 @@ use App\Models\Department;
 use App\Models\JobPosting;
 use App\Models\Setting;
 use App\Services\PostingWorkflow;
+use App\Services\ReportService;
+use App\Services\ScoringRules;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -32,7 +34,7 @@ class JobPostingController extends Controller
             ->when($request->query('statut'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->query('q'), fn ($q, $term) => $q->where(fn ($w) => $w->where('title', 'like', "%{$term}%")->orWhere('reference', 'like', "%{$term}%")))
             ->latest()->paginate(15)->withQueryString()
-            ->through(fn (JobPosting $p) => self::summary($p) + ['applications_count' => $p->applications_count]);
+            ->through(fn (JobPosting $p) => self::summary($p) + ['applications_count' => $p->applications_count, 'can_open' => $request->user()->can('view', $p)]);
 
         return Inertia::render('interne/avis/Index', [
             'postings' => $postings,
@@ -59,10 +61,11 @@ class JobPostingController extends Controller
         return redirect()->route('avis.show', $posting)->with('success', "Avis {$posting->reference} créé en brouillon.");
     }
 
-    public function show(Request $request, JobPosting $posting): Response
+    public function show(Request $request, JobPosting $posting, PostingWorkflow $workflow): Response
     {
         Gate::authorize('view', $posting);
-        $posting->load(['department:id,name', 'creator:id,name', 'request:id,title', 'questions']);
+        $posting->load(['department:id,name', 'creator:id,name', 'request:id,title,status', 'questions']);
+        $drhOnly = $posting->status === PostingStatus::Brouillon && ! $request->user()->isDrh() && $workflow->lacksApprovedRequest($posting);
         $counts = $posting->applications()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
 
         return Inertia::render('interne/avis/Show', [
@@ -87,8 +90,9 @@ class JobPostingController extends Controller
                 'reports' => $posting->reports()->count(),
             ],
             'transitions' => collect($posting->status->allowedTransitions())
-                ->reject(fn (PostingStatus $s) => $s === PostingStatus::Termine)
+                ->reject(fn (PostingStatus $s) => $s === PostingStatus::Termine || ($s === PostingStatus::Publie && $drhOnly))
                 ->map(fn (PostingStatus $s) => ['value' => $s->value, 'label' => $s->label()])->values(),
+            'needsDrh' => $drhOnly,
             'can' => ['manage' => $request->user()->can('manage', $posting)],
         ]);
     }
@@ -105,15 +109,18 @@ class JobPostingController extends Controller
             'opens_at' => $posting->opens_at?->format('Y-m-d\TH:i'),
             'closes_at' => $posting->closes_at?->format('Y-m-d\TH:i'),
             'settings' => $posting->settings ?? (object) [],
+            'rules_locked' => $posting->rules_locked_at !== null,
             'questions' => $posting->questions->map(fn ($q) => ['id' => $q->id, 'label' => $q->label, 'type' => $q->type->value, 'options' => $q->options ?? [], 'required' => $q->required])->all(),
         ]]);
     }
 
-    public function update(SavePostingRequest $request, JobPosting $posting): RedirectResponse
+    public function update(SavePostingRequest $request, JobPosting $posting, ScoringRules $rules): RedirectResponse
     {
         Gate::authorize('manage', $posting);
 
-        $posting->update($request->postingData());
+        $data = $request->postingData();
+        $data['settings'] = $rules->resolveSettings($posting, $data['settings'], $request->user(), $request->validated('rules_reason'));
+        $posting->update($data);
         $this->syncQuestions($posting, $request->validated('questions') ?? []);
         AuditLog::record('avis.modification', $posting, "Avis {$posting->reference} modifié");
 
@@ -121,7 +128,7 @@ class JobPostingController extends Controller
     }
 
     /** Changement d'étape (publier, clôturer, ouvrir la présélection, etc.). */
-    public function transition(Request $request, JobPosting $posting, PostingWorkflow $workflow): RedirectResponse
+    public function transition(Request $request, JobPosting $posting, PostingWorkflow $workflow, ReportService $reports): RedirectResponse
     {
         Gate::authorize('manage', $posting);
         $data = $request->validate(['status' => ['required', Rule::enum(PostingStatus::class)]]);
@@ -129,7 +136,12 @@ class JobPostingController extends Controller
 
         $workflow->transition($posting, $to, $request->user());
 
-        return back()->with('success', "Avis passé à l'étape « {$to->label()} ».");
+        $message = "Avis passé à l'étape « {$to->label()} ».";
+        if ($to === PostingStatus::Annule && $waiting = $reports->awaitingReply($posting)->count()) {
+            $message .= " {$waiting} candidat(s) restent à prévenir : onglet « Synthèse et décision ».";
+        }
+
+        return back()->with('success', $message);
     }
 
     /** Questions propres à l'avis : on ne supprime jamais une question qui a déjà des réponses. */

@@ -159,8 +159,8 @@ it('évaluation à l\'aveugle : un membre ne voit jamais les notes ni les commen
     [$alice, $bob] = [membre($posting), membre($posting)];
     $application = dossier($posting, S::EnExamen);
     noter($alice, $application, false, 9.5, 1.5);
-    ScreeningScore::query()->where('user_id', $alice->id)->update(['comment' => 'SECRET-ALICE']);
     noter($bob, $application, true, 3, 4);
+    ScreeningScore::query()->where('user_id', $alice->id)->update(['comment' => 'SECRET-ALICE']);
 
     $page = $this->actingAs($bob)->get("/interne/evaluation/{$application->id}")->assertOk()
         ->assertInertia(fn ($p) => $p->where('criteria.1.score', 3)->where('criteria.2.score', 4)->where('criteria.0.passed', true));
@@ -170,6 +170,10 @@ it('évaluation à l\'aveugle : un membre ne voit jamais les notes ni les commen
     foreach ([$page, $liste, $index] as $response) {
         expect($response->getContent())->not->toContain('SECRET-ALICE')->not->toContain('9.5')->not->toContain($alice->name);
     }
+
+    // Dans les deux sens : une page qui chargerait les notes de tous afficherait celles du dernier membre à la place des siennes.
+    $this->actingAs($alice)->get("/interne/evaluation/{$application->id}")
+        ->assertInertia(fn ($p) => $p->where('criteria.0.passed', false)->where('criteria.1.score', 9.5)->where('criteria.2.score', 1.5));
 });
 
 it('montre au RH l\'ensemble des notes, la note sur 100, le verdict et les écarts importants', function () {
@@ -277,6 +281,9 @@ it('relance automatiquement après le délai paramétré, pas avant', function (
 it('applique la présélection seulement après validation humaine, dossier par dossier', function () {
     [$posting] = avisAvecGrille();
     [$retenu, $ecarte, $attente] = [dossier($posting, S::EnExamen), dossier($posting, S::EnExamen), dossier($posting, S::EnExamen)];
+    $membre = membre($posting);
+    noter($membre, $retenu, true, 9, 5);
+    noter($membre, $ecarte, true, 2, 1);
     $rh = rh();
     $this->actingAs($rh);
 

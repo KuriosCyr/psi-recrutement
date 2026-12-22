@@ -32,6 +32,7 @@ const form = useForm({
         seuil_preselection: p?.settings?.seuil_preselection ?? null,
         seuil_ecart: p?.settings?.seuil_ecart ?? null,
     } as Record<string, number | null>,
+    rules_reason: '',
     questions: (p?.questions ?? []) as {
         id?: number;
         label: string;
@@ -48,6 +49,20 @@ const settingLabels: Record<string, string> = {
     seuil_ecart: 'Écart à signaler (% du barème)',
 };
 const err = (key: string) => (form.errors as Record<string, string>)[key];
+/** Un seul poids saisi : l'autre sera son complément à 100, pas la valeur par défaut. */
+const hintFor = (key: string) => {
+    const others: Record<string, string> = {
+        poids_preselection: 'poids_epreuves',
+        poids_epreuves: 'poids_preselection',
+    };
+    const settings = form.settings as Record<string, unknown>;
+    const other = settings[others[key]];
+    const empty = (v: unknown) => v === null || v === undefined || v === '';
+
+    return empty(settings[key]) && !empty(other)
+        ? `Laissé vide : ${100 - Number(other)} (total 100 %)`
+        : `Par défaut : ${props.defaults[key]}`;
+};
 const addQuestion = () =>
     form.questions.push({
         label: '',
@@ -331,8 +346,13 @@ const submit = () =>
             <section class="carte space-y-4">
                 <h2 class="font-semibold">Règles de calcul de cet avis</h2>
                 <p class="text-sm text-muted-foreground">
-                    Laissez vide pour appliquer les valeurs par défaut de
-                    l'organisation.
+                    <template v-if="p?.rules_locked"
+                        >Des notes existent : ces règles sont figées. Seul le
+                        DRH peut les corriger, avec un motif.</template
+                    ><template v-else
+                        >Laissez vide pour appliquer les valeurs par défaut de
+                        l'organisation.</template
+                    >
                 </p>
                 <div class="grid gap-4 sm:grid-cols-2">
                     <Champ
@@ -340,7 +360,7 @@ const submit = () =>
                         :id="key"
                         :key="key"
                         :label="label"
-                        :hint="`Par défaut : ${defaults[key]}`"
+                        :hint="hintFor(key)"
                         :error="err(`settings.${key}`)"
                     >
                         <input
@@ -354,6 +374,19 @@ const submit = () =>
                         />
                     </Champ>
                 </div>
+                <Champ
+                    v-if="p?.rules_locked"
+                    id="rules_reason"
+                    label="Motif du changement de règle"
+                    :error="err('rules_reason')"
+                >
+                    <input
+                        id="rules_reason"
+                        v-model="form.rules_reason"
+                        type="text"
+                        class="champ"
+                    />
+                </Champ>
             </section>
 
             <div class="flex gap-2">

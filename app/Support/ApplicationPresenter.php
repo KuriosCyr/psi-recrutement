@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Enums\ApplicationStatus;
+use App\Enums\PublicStatus;
 use App\Models\Application;
 
 class ApplicationPresenter
@@ -11,6 +12,7 @@ class ApplicationPresenter
     public static function forCandidate(Application $a): array
     {
         $public = $a->publicStatus();
+        $withdrawn = $a->status === ApplicationStatus::Desiste || $a->withdrawn_at !== null;
 
         return [
             'id' => $a->id,
@@ -18,9 +20,9 @@ class ApplicationPresenter
             'posting' => ['title' => $a->posting->title, 'reference' => $a->posting->reference, 'slug' => $a->posting->slug],
             'submitted_at' => $a->created_at->translatedFormat('j F Y'),
             'status' => $public->value,
-            'status_label' => $a->status === ApplicationStatus::Desiste ? 'Clos (désistement)' : $public->label(),
-            'can_withdraw' => ! $a->posting->isFrozen() && $a->status->canTransitionTo(ApplicationStatus::Desiste),
-            'convocations' => $a->status === ApplicationStatus::Desiste ? [] : $a->participations
+            'status_label' => $withdrawn ? 'Clos (désistement)' : $public->label(),
+            'can_withdraw' => $public !== PublicStatus::Clos,
+            'convocations' => $withdrawn ? [] : $a->participations
                 ->filter(fn ($p) => $p->convoked_at !== null)
                 ->sortBy(fn ($p) => $p->test->scheduled_at)
                 ->map(fn ($p) => [
@@ -47,7 +49,7 @@ class ApplicationPresenter
             'city' => $a->city,
             'source' => $a->source->label(),
             'status' => $a->status->value,
-            'status_label' => $a->status->label(),
+            'status_label' => $a->status->label().($a->withdrawn_at !== null && $a->status !== ApplicationStatus::Desiste ? ' (s\'est désisté depuis)' : ''),
             'reserve_rank' => $a->reserve_rank,
             'submitted_at' => $a->created_at->format('d/m/Y H:i'),
             'anonymized' => $a->anonymized_at !== null,

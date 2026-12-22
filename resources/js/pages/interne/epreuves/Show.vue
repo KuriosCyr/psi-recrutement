@@ -12,6 +12,7 @@ const props = defineProps<{
     participants: any[];
     questions: { id?: number; label: string; max_score: number }[];
     questionsLocked: boolean;
+    rulesLocked: boolean;
     qcm: null | { selected: number[]; bank: any[]; locked: boolean };
     can: { manage: boolean; convoke: boolean; results: boolean };
 }>();
@@ -26,6 +27,7 @@ const autoScored = computed(() => gridBased.value || props.test.type === 'qcm');
 const edit = useForm({
     ...props.test,
     scheduled_at: props.test.scheduled_at_input ?? '',
+    rules_reason: '',
 });
 const editing = ref(false);
 const destroy = () =>
@@ -135,6 +137,7 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                 :form="edit"
                 :types="types"
                 :lock-type="participants.some((p) => p.convoked_at)"
+                :rules-locked="rulesLocked"
             />
             <button
                 type="submit"

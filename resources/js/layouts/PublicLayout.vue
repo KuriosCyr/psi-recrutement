@@ -20,7 +20,7 @@ const appName = computed(() => usePage().props.name as string);
             class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-white focus:p-2"
             >Aller au contenu</a
         >
-        <header class="border-b bg-white">
+        <header class="border-t-4 border-b border-t-[var(--psi-vert)] bg-white">
             <div
                 class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3"
             >
@@ -30,11 +30,11 @@ const appName = computed(() => usePage().props.name as string);
                     aria-label="Accueil — avis de recrutement"
                 >
                     <img
-                        src="/images/logo.svg"
-                        alt="Logo PSI"
-                        width="110"
-                        height="30"
-                        class="h-8 w-auto"
+                        src="/images/logo.png"
+                        alt="PSI Bénin"
+                        width="48"
+                        height="48"
+                        class="size-12"
                     />
                     <span class="hidden text-sm font-semibold sm:inline"
                         >Recrutement</span

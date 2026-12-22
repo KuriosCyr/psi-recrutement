@@ -1,14 +1,14 @@
 /*
- * IDENTITÉ VISUELLE — SEUL FICHIER À MODIFIER POUR LES COULEURS.
+ * IDENTITÉ VISUELLE — SEUL FICHIER À MODIFIER POUR LES COULEURS DU SITE.
  *
- * Les valeurs ci-dessous sont des EMPLACEMENTS (bleu institutionnel neutre) :
- * remplacez-les par les couleurs officielles de la charte PSI.
- * Le logo se remplace dans public/images/logo.svg.
+ * Vert, orange et noir sont relevés sur le logo de PSI Bénin. Ils sont à confirmer avec la charte officielle.
+ * Le vert et l'orange du logo sont trop clairs pour porter ou écrire du texte (contraste inférieur à 3) :
+ * ils servent aux filets. Les boutons et les liens utilisent le même vert, assombri (contraste 5,5).
+ * Les PDF ont leurs propres couleurs, dans resources/views/pdf/base.blade.php.
  */
 :root {
-    --psi-primaire: #1f4e79; /* À REMPLACER : couleur principale (boutons, liens, en-têtes) */
-    --psi-primaire-fonce: #173b5c; /* À REMPLACER : variante foncée (survol) */
-    --psi-primaire-texte: #ffffff; /* Texte posé sur la couleur principale */
-    --psi-accent: #2e8b57; /* À REMPLACER : couleur d'accent (succès, mises en avant) */
-    --psi-fond-doux: #f3f6fa; /* Fond des bandeaux et des cartes mises en avant */
+    --psi-vert: #80a312; /* Vert du logo : décor seulement */
+    --psi-accent: #f29400; /* Orange du logo : décor seulement */
+    --psi-primaire: #5a720d; /* Vert assombri : boutons, liens, titres */
+    --psi-fond-doux: #f5f8ec; /* Fond des bandeaux et des cartes mises en avant */
 }

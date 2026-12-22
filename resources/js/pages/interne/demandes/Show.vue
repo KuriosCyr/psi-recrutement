@@ -7,6 +7,7 @@ import StatutBadge from '@/components/app/StatutBadge.vue';
 
 const props = defineProps<{
     request: any;
+    ownDecision: boolean;
     can: { update: boolean; decide: boolean; convert: boolean };
 }>();
 const base = `/interne/demandes/${props.request.id}`;
@@ -133,6 +134,12 @@ const reject = () => {
             </div>
         </dl>
 
+        <p
+            v-if="ownDecision"
+            class="max-w-3xl rounded-md border bg-muted p-3 text-sm"
+        >
+            Vous êtes l'auteur de cette demande : un autre DRH doit la valider.
+        </p>
         <section
             v-if="can.decide"
             class="carte max-w-3xl space-y-3"

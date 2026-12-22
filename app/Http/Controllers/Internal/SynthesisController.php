@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Synthèse finale (RH/DRH) : classement, décisions, réponses aux candidats, export du candidat retenu. */
 class SynthesisController extends Controller
 {
-    public function show(Request $request, JobPosting $posting, PostingScoreService $scores): Response
+    public function show(Request $request, JobPosting $posting, PostingScoreService $scores, ReportService $reports): Response
     {
         Gate::authorize('view', $posting);
         $tests = $posting->tests()->get();
@@ -39,6 +39,7 @@ class SynthesisController extends Controller
                 'status' => $row['application']->status->value,
                 'status_label' => $row['application']->status->label(),
                 'reserve_rank' => $row['application']->reserve_rank,
+                'missing' => $row['missing'],
                 'notified' => $row['application']->decision_notified_at !== null,
                 'rank' => $row['rank'],
                 'screening' => $row['screening'],
@@ -50,11 +51,10 @@ class SynthesisController extends Controller
                 'reasons' => $row['reasons'],
             ]),
             'settings' => $posting->scoringSettings(),
-            'pendingNotifications' => $posting->applications()->whereIn('status', [ApplicationStatus::Retenu, ApplicationStatus::Reserve, ApplicationStatus::NonRetenu, ApplicationStatus::Ecarte])
-                ->whereNull('decision_notified_at')->whereNull('anonymized_at')->count(),
+            'pendingNotifications' => $reports->awaitingReply($posting)->count(),
             'can' => [
                 'decide' => $request->user()->can('manage', $posting) && $posting->status === PostingStatus::Deliberation,
-                'notify' => $request->user()->isHr() && $posting->status === PostingStatus::Termine,
+                'notify' => $request->user()->isHr() && $posting->isFrozen(),
             ],
         ]);
     }
@@ -76,7 +76,7 @@ class SynthesisController extends Controller
             : $message);
     }
 
-    /** Envoi (ou reprise de l'envoi) des réponses aux candidats, après validation du rapport. */
+    /** Envoi (ou reprise de l'envoi) des réponses aux candidats, après validation du rapport ou annulation de l'avis. */
     public function notify(Request $request, JobPosting $posting, ReportService $reports): RedirectResponse
     {
         Gate::authorize('view', $posting);

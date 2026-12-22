@@ -6,6 +6,7 @@ const props = defineProps<{
     form: any;
     types: { value: string; label: string }[];
     lockType?: boolean;
+    rulesLocked?: boolean;
 }>();
 
 // Le formulaire (useForm) appartient à la page parente : on travaille sur le même objet.
@@ -123,6 +124,16 @@ const f = props.form;
                     rows="2"
                     class="champ"
                 />
+            </Champ>
+        </div>
+        <div v-if="rulesLocked" class="sm:col-span-2 lg:col-span-4">
+            <Champ
+                id="t-motif"
+                label="Motif du changement de barème, poids ou seuil"
+                hint="Des notes existent : ces règles sont figées. Seul le DRH peut les corriger, avec un motif."
+                :error="f.errors.rules_reason"
+            >
+                <input id="t-motif" v-model="f.rules_reason" class="champ" />
             </Champ>
         </div>
     </div>

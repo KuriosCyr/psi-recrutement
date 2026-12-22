@@ -62,6 +62,7 @@ it('n\'offre aucune inscription libre au personnel', function () {
 
 function microsoft(string $email, string $id = 'ms-123'): void
 {
+    config(['services.microsoft.client_id' => 'app-psi', 'services.microsoft.tenant' => '11111111-2222-3333-4444-555555555555']);
     $user = (new SocialiteUser)->map(['id' => $id, 'email' => $email, 'name' => 'Test']);
     Socialite::shouldReceive('driver->user')->andReturn($user);
 }
@@ -74,6 +75,17 @@ it('connecte par Microsoft un compte existant et actif', function () {
     $this->assertAuthenticatedAs($user, 'web');
     expect($user->fresh()->microsoft_id)->toBe('ms-123');
 });
+
+it('ferme la connexion Microsoft tant que l\'annuaire de PSI n\'est pas désigné', function (?string $tenant) {
+    $user = rh();
+    microsoft($user->email);
+    config(['services.microsoft.tenant' => $tenant]);
+
+    $this->get('/interne/login')->assertInertia(fn ($p) => $p->where('microsoft', false));
+    $this->get('/interne/auth/microsoft')->assertRedirect('/interne/login');
+    $this->get('/interne/auth/microsoft/retour')->assertRedirect('/interne/login');
+    $this->assertGuest('web');
+})->with([null, '', 'common', 'Organizations', 'consumers']);
 
 it('refuse par Microsoft une adresse inconnue : aucun compte n\'est créé', function () {
     microsoft('inconnu@psi.org');
@@ -92,6 +104,7 @@ it('refuse par Microsoft un compte désactivé', function () {
 });
 
 it('revient à la connexion si Microsoft renvoie une erreur', function () {
+    config(['services.microsoft.client_id' => 'app-psi', 'services.microsoft.tenant' => 'psi.org']);
     Socialite::shouldReceive('driver->user')->andThrow(new RuntimeException('refus'));
     $this->get('/interne/auth/microsoft/retour')->assertRedirect('/interne/login');
 });

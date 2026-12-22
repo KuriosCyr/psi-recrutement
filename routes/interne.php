@@ -48,8 +48,8 @@ Route::prefix('interne')->group(function () {
             Route::put('gabarits/{template}', [SettingsController::class, 'updateTemplate'])->name('templates.update');
             Route::get('parametres', [SettingsController::class, 'settings'])->name('settings');
             Route::put('parametres', [SettingsController::class, 'updateSettings'])->name('settings.update');
-            Route::get('audit', [SettingsController::class, 'audit'])->name('audit');
         });
+        Route::get('admin/audit', [SettingsController::class, 'audit'])->middleware('can:audit')->name('admin.audit');
 
         // 1. Demandes de recrutement
         Route::resource('demandes', RecruitmentRequestController::class)->except('destroy');

@@ -6,6 +6,7 @@ const props = defineProps<{
     posting: any;
     counts: any;
     transitions: { value: string; label: string }[];
+    needsDrh: boolean;
     can: { manage: boolean };
 }>();
 const base = `/interne/avis/${props.posting.id}`;
@@ -21,7 +22,9 @@ const actionLabels: Record<string, string> = {
 const go = (status: string) => {
     if (
         status === 'annule' &&
-        !confirm('Annuler cet avis ? Cette action est définitive.')
+        !confirm(
+            'Annuler cet avis ? Cette action est définitive. Vous pourrez ensuite prévenir les candidats depuis la synthèse.',
+        )
     ) {
         return;
     }
@@ -58,6 +61,10 @@ const go = (status: string) => {
             >
                 {{ actionLabels[t.value] ?? t.label }}
             </button>
+            <p v-if="needsDrh" class="w-full text-sm text-muted-foreground">
+                Cet avis ne vient pas d'une demande de recrutement validée :
+                seul le DRH peut le publier.
+            </p>
             <p
                 v-if="posting.status === 'deliberation'"
                 class="w-full text-sm text-muted-foreground"

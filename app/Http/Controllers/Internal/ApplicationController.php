@@ -13,6 +13,7 @@ use App\Models\Application;
 use App\Models\JobPosting;
 use App\Services\ApplicationStateMachine;
 use App\Services\ApplicationSubmission;
+use App\Services\DecisionService;
 use App\Services\DuplicateDetector;
 use App\Support\ApplicationPresenter;
 use App\Support\Xlsx;
@@ -69,7 +70,7 @@ class ApplicationController extends Controller
         return redirect()->route('dossiers.show', $application)->with('success', "Dossier {$application->reference} enregistré.");
     }
 
-    public function show(Request $request, Application $application, DuplicateDetector $duplicates): Response
+    public function show(Request $request, Application $application, DuplicateDetector $duplicates, ApplicationStateMachine $machine): Response
     {
         Gate::authorize('view', $application->posting);
         $application->load(['statusLogs', 'posting']);
@@ -90,25 +91,26 @@ class ApplicationController extends Controller
                 'same' => array_values(array_filter([$d->email && $d->email === $application->email ? 'e-mail' : null, $d->phone_normalized && $d->phone_normalized === $application->phone_normalized ? 'téléphone' : null])),
             ])->values(),
             'transitions' => $request->user()->can('manage', $application)
-                ? collect($application->status->allowedTransitions())->map(fn (ApplicationStatus $s) => [
-                    'value' => $s->value, 'label' => $s->label(), 'needs_reason' => $application->status->requiresReason($s),
+                ? collect($application->status->allowedTransitions())->filter(fn (ApplicationStatus $s) => $machine->can($application, $s))->map(fn (ApplicationStatus $s) => [
+                    'value' => $s->value, 'label' => $s->label(), 'needs_reason' => $machine->needsReason($application, $s),
                 ])->values()
                 : [],
         ]);
     }
 
-    public function transition(Request $request, Application $application, ApplicationStateMachine $machine): RedirectResponse
+    public function transition(Request $request, Application $application, ApplicationStateMachine $machine, DecisionService $decisions): RedirectResponse
     {
         Gate::authorize('manage', $application);
         $data = $request->validate(['status' => ['required', Rule::enum(ApplicationStatus::class)], 'reason' => ['nullable', 'string', 'max:1000']]);
 
         $machine->transition($application, ApplicationStatus::from($data['status']), $request->user(), $data['reason'] ?? null);
+        $decisions->rankReserve($application->posting);
 
         return back()->with('success', 'Statut du dossier mis à jour.');
     }
 
     /** Action en masse : le même changement de statut sur plusieurs dossiers sélectionnés. */
-    public function bulk(Request $request, JobPosting $posting, ApplicationStateMachine $machine): RedirectResponse
+    public function bulk(Request $request, JobPosting $posting, ApplicationStateMachine $machine, DecisionService $decisions): RedirectResponse
     {
         Gate::authorize('manage', $posting);
         $data = $request->validate([
@@ -129,9 +131,10 @@ class ApplicationController extends Controller
                 $skipped[] = $application->reference;
             }
         }
+        $decisions->rankReserve($posting);
         $message = "{$done} dossier(s) passé(s) à « {$to->label()} ».";
 
-        return back()->with($done ? 'success' : 'error', $skipped ? $message.' Ignoré(s) car la transition n\'est pas autorisée ou le motif manque : '.implode(', ', $skipped).'.' : $message);
+        return back()->with($done ? 'success' : 'error', $skipped ? $message.' Ignoré(s) car ce statut n\'est pas possible à cette étape ou le motif manque : '.implode(', ', $skipped).'.' : $message);
     }
 
     public function export(Request $request, JobPosting $posting, DuplicateDetector $duplicates): StreamedResponse

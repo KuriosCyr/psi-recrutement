@@ -20,6 +20,12 @@ class EmailTemplates
                 'body' => "Bonjour {{ prenom }},\n\nNous avons bien reçu votre candidature au poste **{{ poste }}** (référence {{ reference }}).\n\nVotre numéro de dossier est **{{ dossier }}**. Vous pouvez suivre votre dossier ici : {{ lien }}\n\nSeuls les candidats présélectionnés seront contactés pour la suite.\n\nCordialement,\nLes Ressources humaines",
                 'variables' => ['prenom', 'nom', 'poste', 'reference', 'dossier', 'lien'],
             ],
+            'candidature_existante' => [
+                'name' => 'Candidature déjà enregistrée avec cette adresse',
+                'subject' => 'Une candidature existe déjà avec votre adresse — {{ poste }}',
+                'body' => "Bonjour,\n\nUne nouvelle candidature au poste **{{ poste }}** (référence {{ reference }}) vient d'être tentée avec votre adresse e-mail. Le dossier **{{ dossier }}** y est déjà rattaché : une seule candidature est acceptée par adresse.\n\nVoir ou retirer ce dossier : {{ lien }}\n\nSi vous n'êtes pas à l'origine de ce dossier, ou si vous voulez le remplacer, retirez-le depuis ce lien (« Me désister »), puis postulez de nouveau avant la date limite.\n\nCordialement,\nLes Ressources humaines",
+                'variables' => ['prenom', 'nom', 'poste', 'reference', 'dossier', 'lien'],
+            ],
             'convocation' => [
                 'name' => 'Convocation à une épreuve',
                 'subject' => 'Convocation — {{ epreuve }} — {{ poste }}',
@@ -48,6 +54,12 @@ class EmailTemplates
                 'name' => 'Réponse : regret',
                 'subject' => 'Suite à votre candidature — {{ poste }}',
                 'body' => "Bonjour {{ prenom }},\n\nNous vous remercions pour votre candidature au poste **{{ poste }}**.\n\nAprès examen attentif, nous sommes au regret de vous informer qu'elle n'a pas été retenue.\n\nNous vous souhaitons pleine réussite dans vos recherches et vous invitons à consulter nos prochains avis.\n\nCordialement,\nLes Ressources humaines",
+                'variables' => ['prenom', 'nom', 'poste', 'reference'],
+            ],
+            'avis_annule' => [
+                'name' => 'Réponse : recrutement annulé',
+                'subject' => 'Recrutement annulé — {{ poste }}',
+                'body' => "Bonjour {{ prenom }},\n\nVous avez postulé au poste **{{ poste }}** ({{ reference }}).\n\nCe recrutement est annulé. Votre candidature est donc close, et toute convocation à une épreuve à venir est sans objet.\n\nCette annulation ne porte pas sur la qualité de votre dossier. Vous pouvez postuler à nos prochains avis.\n\nNous vous remercions de votre intérêt.\n\nCordialement,\nLes Ressources humaines",
                 'variables' => ['prenom', 'nom', 'poste', 'reference'],
             ],
             'relance_evaluateur' => [

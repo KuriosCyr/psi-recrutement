@@ -61,7 +61,7 @@ class PostingPresenter
             'employmentType' => match ($p->contract_type->value) {
                 'cdi' => 'FULL_TIME', 'cdd' => 'TEMPORARY', 'consultance' => 'CONTRACTOR', 'stage' => 'INTERN',
             },
-            'hiringOrganization' => ['@type' => 'Organization', 'name' => 'PSI Bénin', 'sameAs' => url('/'), 'logo' => asset('images/logo.svg')],
+            'hiringOrganization' => ['@type' => 'Organization', 'name' => 'PSI Bénin', 'sameAs' => url('/'), 'logo' => asset('images/logo-fond-blanc.png')],
             'jobLocation' => ['@type' => 'Place', 'address' => ['@type' => 'PostalAddress', 'addressLocality' => $p->location, 'addressCountry' => 'BJ']],
             'directApply' => true,
         ];

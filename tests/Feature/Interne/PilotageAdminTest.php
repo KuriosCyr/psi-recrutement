@@ -89,7 +89,7 @@ it('réserve le pilotage et son export Excel aux RH et DRH', function () {
 
 it('réserve l\'administration au rôle Admin', function () {
     foreach ([rh(), drh(), manager(), agent()] as $user) {
-        foreach (['utilisateurs', 'gabarits', 'parametres', 'audit'] as $page) {
+        foreach (['utilisateurs', 'gabarits', 'parametres'] as $page) {
             $this->actingAs($user)->get("/interne/admin/{$page}")->assertForbidden();
         }
         $this->actingAs($user)->post('/interne/admin/utilisateurs', ['name' => 'X', 'email' => 'x@psi.org', 'role' => 'admin'])->assertForbidden();
@@ -136,7 +136,7 @@ it('empêche un administrateur de se retirer ses droits ou de se désactiver', f
 });
 
 it('permet de modifier un modèle d\'e-mail, refuse une variable inconnue et sait rétablir le texte d\'origine', function () {
-    $this->actingAs(admin())->get('/interne/admin/gabarits')->assertInertia(fn ($p) => $p->has('templates', 12));
+    $this->actingAs(admin())->get('/interne/admin/gabarits')->assertInertia(fn ($p) => $p->has('templates', 14));
     $template = EmailTemplate::query()->firstWhere('key', 'decision_regret');
 
     $this->put("/interne/admin/gabarits/{$template->id}", ['subject' => 'Réponse — {{ poste }}', 'body' => 'Bonjour {{ prenom }}, merci.'])->assertSessionHas('success');
@@ -178,7 +178,7 @@ it('permet de consulter et de filtrer le journal d\'audit', function () {
     $this->actingAs($rh)->post('/interne/dossiers/'.dossier($posting, S::EnExamen)->id.'/statut', ['status' => 'ecarte', 'reason' => 'Hors profil']);
     $this->actingAs($rh)->put("/interne/avis/{$posting->id}/grille", ['criteria' => [['label' => 'Diplôme', 'type' => 'eliminatoire']]]);
     $admin = admin();
-    $this->actingAs($admin);
+    $this->actingAs(drh());
 
     $this->get('/interne/admin/audit')->assertInertia(fn ($p) => $p->component('interne/admin/Audit')->has('logs.data', 2)->where('logs.data.0.actor', $rh->name));
     $this->get('/interne/admin/audit?action=dossier')->assertInertia(fn ($p) => $p->has('logs.data', 1)->where('logs.data.0.action', 'dossier.statut')->where('logs.data.0.properties.motif', 'Hors profil'));

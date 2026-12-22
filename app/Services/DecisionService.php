@@ -48,6 +48,9 @@ class DecisionService
     /** La liste de réserve suit l'ordre du classement final : le mieux classé est appelé en premier. */
     public function rankReserve(JobPosting $posting): void
     {
+        if ($posting->status !== PostingStatus::Deliberation) {
+            return;
+        }
         $position = 0;
         foreach ($this->scores->ranking($posting) as $row) {
             if ($row['application']->status === ApplicationStatus::Reserve) {
