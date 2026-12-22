@@ -101,7 +101,7 @@ Le plancher vient de la pile imposée : Vue + Inertia pèsent à eux seuls 324 K
 
 ## 6. Environnement de construction
 
-- **Packagist n'était pas joignable.** Les 151 dépendances PHP ont été récupérées directement sur GitHub, aux versions que Composer aurait choisies. `composer.lock` a ensuite été réécrit avec les adresses de téléchargement habituelles. Une installation à partir de ce fichier, en mode source et hors outils de développement (104 paquets sur 151), a réussi ; le mode par défaut (archives) et les paquets de développement n'ont pas pu être rejoués ici. En cas de souci : supprimez `composer.lock` et lancez `composer update`.
+- **Packagist n'était pas joignable.** Les 151 dépendances PHP ont été récupérées directement sur GitHub, aux versions que Composer aurait choisies. `composer.lock` a ensuite été réécrit avec les adresses de téléchargement habituelles. Une installation complète à partir de ce fichier (les 151 paquets), sur un clone neuf et en mode source, a réussi, suivie des 334 tests ; seul le mode par défaut (téléchargement d'archives) n'a pas pu être rejoué ici. En cas de souci : supprimez `composer.lock` et lancez `composer update`.
 - **`laravel/fortify` est fixé à `~1.36.0`** parce que les versions suivantes exigent un paquet introuvable dans cet environnement. Sur un poste normal, la contrainte peut être desserrée.
 - Le kit de démarrage utilisé est la dernière version Laravel 12 de `laravel/vue-starter-kit` (la branche principale est passée à Laravel 13 et Inertia 3).
 - L'inscription libre du personnel et l'auto-suppression de compte du kit ont été retirées : les comptes du personnel sont créés et désactivés par l'administrateur.
