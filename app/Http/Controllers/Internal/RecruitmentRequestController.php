@@ -29,13 +29,13 @@ class RecruitmentRequestController extends Controller
         Gate::authorize('viewAny', RecruitmentRequest::class);
         $user = $request->user();
 
-        $requests = RecruitmentRequest::query()->with(['user:id,name', 'department:id,name', 'posting:id,recruitment_request_id,reference'])
+        $requests = RecruitmentRequest::query()->with(['user:id,name', 'department:id,name', 'posting:id,recruitment_request_id,reference,status'])
             ->when(! $user->isHr(), fn ($q) => $q->where('user_id', $user->id))
             // Le RH ne voit pas les brouillons des autres.
             ->when($user->isHr(), fn ($q) => $q->where(fn ($w) => $w->where('status', '!=', RequestStatus::Brouillon)->orWhere('user_id', $user->id)))
             ->when($request->query('statut'), fn ($q, $s) => $q->where('status', $s))
             ->latest()->paginate(15)->withQueryString()
-            ->through(fn (RecruitmentRequest $r) => $this->present($r));
+            ->through(fn (RecruitmentRequest $r) => $this->present($r, $user));
 
         return Inertia::render('interne/demandes/Index', [
             'requests' => $requests,
@@ -70,11 +70,11 @@ class RecruitmentRequestController extends Controller
     public function show(Request $request, RecruitmentRequest $demande): Response
     {
         Gate::authorize('view', $demande);
-        $demande->load(['user:id,name', 'department:id,name', 'decider:id,name', 'posting:id,recruitment_request_id,reference']);
+        $demande->load(['user:id,name', 'department:id,name', 'decider:id,name', 'posting:id,recruitment_request_id,reference,status']);
         $user = $request->user();
 
         return Inertia::render('interne/demandes/Show', [
-            'request' => $this->present($demande) + [
+            'request' => $this->present($demande, $user) + [
                 'justification' => $demande->justification,
                 'rejection_reason' => $demande->rejection_reason,
                 'decider' => $demande->decider?->name,
@@ -185,7 +185,7 @@ class RecruitmentRequestController extends Controller
         return ['contracts' => ContractType::options(), 'departments' => Department::query()->orderBy('name')->get(['id', 'name'])];
     }
 
-    private function present(RecruitmentRequest $r): array
+    private function present(RecruitmentRequest $r, User $user): array
     {
         return [
             'id' => $r->id,
@@ -202,7 +202,7 @@ class RecruitmentRequestController extends Controller
             'submitted_at' => $r->submitted_at?->format('d/m/Y'),
             'has_tor' => (bool) $r->tor_path,
             'tor_name' => $r->tor_name,
-            'posting' => $r->posting ? ['id' => $r->posting->id, 'reference' => $r->posting->reference] : null,
+            'posting' => $r->posting ? ['id' => $r->posting->id, 'reference' => $r->posting->reference, 'can_open' => $user->can('view', $r->posting)] : null,
         ];
     }
 }

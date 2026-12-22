@@ -81,12 +81,12 @@ const filterBy = (e: Event) =>
                         </td>
                         <td>
                             <Link
-                                v-if="r.posting"
+                                v-if="r.posting?.can_open"
                                 :href="`/interne/avis/${r.posting.id}`"
                                 class="lien"
-                                >{{ r.posting.reference }}</Link><span v-else
-                                >—</span
-                            >
+                                >{{ r.posting.reference }}</Link><span v-else>{{
+                                r.posting?.reference ?? '—'
+                            }}</span>
                         </td>
                     </tr>
                     <tr v-if="!requests.data.length">

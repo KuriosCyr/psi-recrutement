@@ -18,13 +18,25 @@ const form = useForm({
     declarations: Object.fromEntries(
         props.applications
             .filter((a) => a.evaluable && !a.declared)
-            .map((a) => [a.id, { has_conflict: false, comment: '' }]),
-    ) as Record<number, { has_conflict: boolean; comment: string }>,
+            .map((a) => [a.id, { has_conflict: null, comment: '' }]),
+    ) as Record<number, { has_conflict: boolean | null; comment: string }>,
 });
+// Aucune réponse n'est cochée d'avance : une déclaration doit être un acte, pas un oubli.
+const answered = computed(() =>
+    toDeclare.value.filter(
+        (a) => (form.declarations[a.id]?.has_conflict ?? null) !== null,
+    ),
+);
 const declare = () =>
-    form.post(`/interne/avis/${props.posting.id}/evaluation/conflits`, {
-        preserveScroll: true,
-    });
+    form
+        .transform((d) => ({
+            declarations: Object.fromEntries(
+                answered.value.map((a) => [a.id, d.declarations[a.id]]),
+            ),
+        }))
+        .post(`/interne/avis/${props.posting.id}/evaluation/conflits`, {
+            preserveScroll: true,
+        });
 const single = useForm({
     declarations: {} as Record<
         number,
@@ -128,9 +140,10 @@ const declareConflict = (a: any) => {
                 <button
                     type="submit"
                     class="btn-primaire"
-                    :disabled="form.processing"
+                    :disabled="form.processing || !answered.length"
                 >
-                    Enregistrer mes déclarations ({{ toDeclare.length }})
+                    Enregistrer mes déclarations ({{ answered.length }} sur
+                    {{ toDeclare.length }})
                 </button>
             </form>
         </section>
