@@ -14,17 +14,16 @@ defineProps<{
 
 <template>
     <AuthLayout
-        title="Verify email"
-        description="Please verify your email address by clicking on the link we just emailed to you."
+        title="Confirmation de l’e-mail"
+        description="Confirmez votre adresse e-mail en cliquant sur le lien que nous venons de vous envoyer."
     >
-        <Head title="Email verification" />
+        <Head title="Confirmation de l’e-mail" />
 
         <div
             v-if="status === 'verification-link-sent'"
             class="mb-4 text-center text-sm font-medium text-green-600"
         >
-            A new verification link has been sent to the email address you
-            provided during registration.
+            Un nouveau lien de confirmation vient d’être envoyé à votre adresse e-mail.
         </div>
 
         <Form
@@ -34,7 +33,7 @@ defineProps<{
         >
             <Button :disabled="processing" variant="secondary">
                 <Spinner v-if="processing" />
-                Resend verification email
+                Renvoyer l’e-mail de confirmation
             </Button>
 
             <TextLink
@@ -42,7 +41,7 @@ defineProps<{
                 as="button"
                 class="mx-auto block text-sm"
             >
-                Log out
+                Se déconnecter
             </TextLink>
         </Form>
     </AuthLayout>

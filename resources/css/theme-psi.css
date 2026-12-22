@@ -1,0 +1,14 @@
+/*
+ * IDENTITÉ VISUELLE — SEUL FICHIER À MODIFIER POUR LES COULEURS.
+ *
+ * Les valeurs ci-dessous sont des EMPLACEMENTS (bleu institutionnel neutre) :
+ * remplacez-les par les couleurs officielles de la charte PSI.
+ * Le logo se remplace dans public/images/logo.svg.
+ */
+:root {
+    --psi-primaire: #1f4e79; /* À REMPLACER : couleur principale (boutons, liens, en-têtes) */
+    --psi-primaire-fonce: #173b5c; /* À REMPLACER : variante foncée (survol) */
+    --psi-primaire-texte: #ffffff; /* Texte posé sur la couleur principale */
+    --psi-accent: #2e8b57; /* À REMPLACER : couleur d'accent (succès, mises en avant) */
+    --psi-fond-doux: #f3f6fa; /* Fond des bandeaux et des cartes mises en avant */
+}

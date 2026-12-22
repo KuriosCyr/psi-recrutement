@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Candidate;
 use App\Models\User;
 
 return [
@@ -42,6 +43,12 @@ return [
             'driver' => 'session',
             'provider' => 'users',
         ],
+
+        // Candidats externes : population séparée du personnel
+        'candidate' => [
+            'driver' => 'session',
+            'provider' => 'candidates',
+        ],
     ],
 
     /*
@@ -65,6 +72,11 @@ return [
         'users' => [
             'driver' => 'eloquent',
             'model' => env('AUTH_MODEL', User::class),
+        ],
+
+        'candidates' => [
+            'driver' => 'eloquent',
+            'model' => Candidate::class,
         ],
 
         // 'users' => [
@@ -96,6 +108,13 @@ return [
         'users' => [
             'provider' => 'users',
             'table' => env('AUTH_PASSWORD_RESET_TOKEN_TABLE', 'password_reset_tokens'),
+            'expire' => 60,
+            'throttle' => 60,
+        ],
+
+        'candidates' => [
+            'provider' => 'candidates',
+            'table' => 'candidate_password_reset_tokens',
             'expire' => 60,
             'throttle' => 60,
         ],

@@ -73,7 +73,11 @@ return [
     |
     */
 
-    'home' => '/dashboard',
+    'home' => '/interne/tableau-de-bord',
+
+    'redirects' => [
+        'logout' => '/interne/login',
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -86,7 +90,7 @@ return [
     |
     */
 
-    'prefix' => '',
+    'prefix' => 'interne',
 
     'domain' => null,
 
@@ -144,7 +148,7 @@ return [
     */
 
     'features' => [
-        Features::registration(),
+        // Pas d'inscription libre : les comptes du personnel sont créés par l'administrateur.
         Features::resetPasswords(),
         Features::emailVerification(),
         Features::twoFactorAuthentication([
