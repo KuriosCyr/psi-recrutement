@@ -5,7 +5,7 @@ import PublicLayout from '@/layouts/PublicLayout.vue';
 <template>
     <PublicLayout title="Protection des données">
         <article class="texte-riche max-w-3xl">
-            <h1 class="text-xl font-semibold">
+            <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
                 Protection de vos données personnelles
             </h1>
             <p

@@ -26,6 +26,9 @@ class PostingPresenter
             'department' => $p->department?->name,
             'summary' => $p->summary,
             'closes_at' => $p->closes_at?->translatedFormat('j F Y'),
+            // Date limite en deux morceaux, pour la liste des avis : « 04 » et « janv. 2027 »
+            'closes_day' => $p->closes_at?->format('d'),
+            'closes_month' => $p->closes_at?->translatedFormat('M Y'),
             'days_left' => $p->closes_at ? max(0, (int) now()->startOfDay()->diffInDays($p->closes_at->startOfDay())) : null,
         ];
     }

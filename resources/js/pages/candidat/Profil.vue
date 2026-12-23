@@ -57,7 +57,9 @@ const addDocument = (file: Uploaded | null) => {
 
 <template>
     <PublicLayout title="Mon profil">
-        <h1 class="text-xl font-semibold">Mon espace candidat</h1>
+        <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
+            Mon espace candidat
+        </h1>
         <CandidatNav current="profil" />
 
         <section

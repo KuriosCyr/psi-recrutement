@@ -23,34 +23,44 @@ const copy = async () => {
             <Link href="/" class="lien">← Tous les avis</Link>
         </nav>
 
-        <article class="space-y-4">
-            <header
-                class="rounded-lg border-l-4 border-l-[var(--psi-accent)] bg-[var(--psi-fond-doux)] p-4"
-            >
-                <p class="text-xs text-neutral-600">
+        <article class="space-y-8">
+            <header class="space-y-5 border-b border-[var(--psi-trait)] pb-8">
+                <p
+                    class="text-sm font-semibold tracking-[0.12em] text-[var(--psi-ocre)] uppercase"
+                >
                     {{ p.type }} · Réf. {{ p.reference }}
                 </p>
                 <h1
-                    class="mt-1 text-2xl font-semibold text-[var(--psi-primaire)]"
+                    class="max-w-3xl text-4xl leading-[1.08] font-semibold sm:text-5xl"
                 >
                     {{ p.title }}
                 </h1>
-                <dl class="mt-3 grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-                    <div>
-                        <dt class="text-neutral-600">Contrat</dt>
-                        <dd class="font-medium">{{ p.contract }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-neutral-600">Lieu</dt>
-                        <dd class="font-medium">{{ p.location }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-neutral-600">Postes</dt>
-                        <dd class="font-medium">{{ p.positions_count }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-neutral-600">Date limite</dt>
-                        <dd class="font-medium">{{ p.closes_at ?? '—' }}</dd>
+                <dl
+                    class="grid grid-cols-2 overflow-hidden rounded-2xl border border-[var(--psi-trait)] bg-white sm:grid-cols-4"
+                >
+                    <div
+                        v-for="(item, i) in [
+                            { label: 'Contrat', value: p.contract },
+                            { label: 'Lieu', value: p.location },
+                            { label: 'Postes', value: p.positions_count },
+                            { label: 'Date limite', value: p.closes_at ?? '—' },
+                        ]"
+                        :key="item.label"
+                        class="space-y-1 border-[var(--psi-trait)] p-4"
+                        :class="{
+                            'border-l': i % 2 === 1,
+                            'sm:border-l': i > 0,
+                            'border-t sm:border-t-0': i > 1,
+                        }"
+                    >
+                        <dt
+                            class="text-xs font-semibold tracking-wider text-neutral-600 uppercase"
+                        >
+                            {{ item.label }}
+                        </dt>
+                        <dd class="titre-serif text-lg font-semibold">
+                            {{ item.value }}
+                        </dd>
                     </div>
                 </dl>
             </header>
@@ -70,16 +80,16 @@ const copy = async () => {
             >
 
             <section aria-labelledby="desc">
-                <h2 id="desc" class="text-lg font-semibold">
+                <h2 id="desc" class="text-2xl font-semibold">
                     Description du poste
                 </h2>
-                <div class="texte-riche mt-2" v-html="p.description_html" />
+                <div class="texte-riche mt-3" v-html="p.description_html" />
             </section>
             <section v-if="p.profile_html" aria-labelledby="profil">
-                <h2 id="profil" class="text-lg font-semibold">
+                <h2 id="profil" class="text-2xl font-semibold">
                     Profil recherché
                 </h2>
-                <div class="texte-riche mt-2" v-html="p.profile_html" />
+                <div class="texte-riche mt-3" v-html="p.profile_html" />
             </section>
 
             <Link

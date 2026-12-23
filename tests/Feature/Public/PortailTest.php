@@ -18,6 +18,15 @@ it('n\'affiche que les avis publiés, ouverts et non échus', function () {
         ->has('postings.data', 1)->where('postings.data.0.slug', $ouvert->slug));
 });
 
+it('donne la date limite en deux morceaux pour la liste des avis', function () {
+    $this->travelTo('2026-12-20 09:00');
+    avis(PostingStatus::Publie, ['opens_at' => now()->subDay(), 'closes_at' => '2027-01-04 17:00:00']);
+
+    $this->get('/')->assertInertia(fn ($page) => $page
+        ->where('postings.data.0.closes_day', '04')
+        ->where('postings.data.0.closes_month', 'janv. 2027'));
+});
+
 it('filtre les avis par type, contrat, lieu, département et mot-clé', function () {
     $sante = Department::factory()->create();
     $cible = avis(PostingStatus::Publie, ['title' => 'Consultant en nutrition', 'type' => 'consultance', 'contract_type' => 'consultance', 'location' => 'Parakou', 'department_id' => $sante->id]);

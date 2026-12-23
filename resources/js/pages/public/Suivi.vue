@@ -8,7 +8,7 @@ defineProps<{ application: any; name: string; withdrawUrl: string }>();
 
 <template>
     <PublicLayout title="Suivi de ma candidature">
-        <h1 class="text-xl font-semibold">
+        <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
             Bonjour {{ name }}, voici le suivi de votre candidature
         </h1>
         <p class="text-sm text-neutral-600">
@@ -19,7 +19,9 @@ defineProps<{ application: any; name: string; withdrawUrl: string }>();
             :application="application"
             :withdraw-url="withdrawUrl"
         />
-        <p class="rounded-lg bg-[var(--psi-fond-doux)] p-4 text-sm">
+        <p
+            class="rounded-2xl border border-[var(--psi-trait)] bg-white p-5 text-sm"
+        >
             Pour postuler plus vite la prochaine fois, enregistrez votre profil
             et vos pièces une seule fois.
             <Link href="/candidat/inscription" class="lien"

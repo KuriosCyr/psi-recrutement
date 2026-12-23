@@ -9,7 +9,9 @@ defineProps<{ applications: any[]; profileComplete: boolean }>();
 
 <template>
     <PublicLayout title="Mes candidatures">
-        <h1 class="text-xl font-semibold">Mon espace candidat</h1>
+        <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
+            Mon espace candidat
+        </h1>
         <CandidatNav current="tableau" />
         <p
             v-if="!profileComplete"

@@ -159,7 +159,9 @@ onUnmounted(() => {
     <PublicLayout :title="test.title">
         <header>
             <p class="text-xs text-neutral-600">{{ test.posting }}</p>
-            <h1 class="text-xl font-semibold">{{ test.title }}</h1>
+            <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
+                {{ test.title }}
+            </h1>
         </header>
 
         <div
