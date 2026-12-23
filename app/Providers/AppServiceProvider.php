@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -29,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
         $this->configureDefaults();
         $this->configureGates();
         $this->configureRateLimiting();
+        $this->configureMail();
 
         Event::listen(SocialiteWasCalled::class, [MicrosoftExtendSocialite::class, 'handle']);
     }
@@ -46,6 +48,14 @@ class AppServiceProvider extends ServiceProvider
             ? Password::min(10)->mixedCase()->numbers()->uncompromised()
             : null,
         );
+    }
+
+    /** MAIL_ALWAYS_TO : pendant les essais, aucun e-mail ne parvient aux vrais destinataires. */
+    public function configureMail(): void
+    {
+        if ($address = config('mail.always_to')) {
+            Mail::alwaysTo($address);
+        }
     }
 
     /** Droits généraux par rôle. Les droits par objet sont dans app/Policies. */

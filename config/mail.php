@@ -110,6 +110,10 @@ return [
     |
     */
 
+    // Garde-fou des essais : rempli, tous les e-mails partent vers cette seule adresse (copies et
+    // copies cachées supprimées). Vide, rien ne change. Jamais en production (voir SystemHealth).
+    'always_to' => env('MAIL_ALWAYS_TO') ?: null,
+
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),

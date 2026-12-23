@@ -76,7 +76,7 @@ class SettingsController extends Controller
 
         return back()->with('success', in_array(config('mail.default'), ['log', 'array'], true)
             ? 'Aucun e-mail n\'est parti : la plateforme les écrit dans storage/logs (MAIL_MAILER='.config('mail.default').').'
-            : "E-mail d'essai envoyé à {$to}.");
+            : "E-mail d'essai envoyé à ".(config('mail.always_to') ?: $to).'.');
     }
 
     private function sample(array $data): TemplatePreview

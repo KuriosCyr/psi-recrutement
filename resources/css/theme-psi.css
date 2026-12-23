@@ -11,4 +11,9 @@
     --psi-accent: #f29400; /* Orange du logo : décor seulement */
     --psi-primaire: #5a720d; /* Vert assombri : boutons, liens, titres */
     --psi-fond-doux: #f5f8ec; /* Fond des bandeaux et des cartes mises en avant */
+    /* Portail et espace candidat (style éditorial) */
+    --psi-sable: #fbf7f0; /* Fond des pages */
+    --psi-encre: #1d1a16; /* Texte, boutons principaux */
+    --psi-trait: #e9dfcf; /* Filets et bordures */
+    --psi-ocre: #9a5200; /* Orange assombri : liens, chiffres (contraste 5,5 sur le sable) */
 }

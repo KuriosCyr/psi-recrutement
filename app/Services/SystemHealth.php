@@ -24,7 +24,7 @@ class SystemHealth
     /** @return array<int, array{label: string, level: 'ok'|'attention'|'erreur', detail: string}> */
     public function checks(): array
     {
-        return [$this->environment(), $this->php(), $this->uploads(), $this->database(), $this->storage(), $this->interface(), $this->mail(), $this->queue(), $this->scheduler(), $this->staff()];
+        return [$this->environment(), $this->php(), $this->uploads(), $this->database(), $this->storage(), $this->interface(), ...$this->redirection(), $this->mail(), $this->queue(), $this->scheduler(), $this->staff()];
     }
 
     private function environment(): array
@@ -98,6 +98,19 @@ class SystemHealth
         return in_array($mailer, ['log', 'array'], true)
             ? $this->result('E-mails', app()->isProduction() ? 'erreur' : 'attention', "MAIL_MAILER={$mailer} : aucun e-mail ne part, ils sont écrits dans storage/logs.")
             : $this->result('E-mails', 'ok', "Envoi par « {$mailer} ». Vérifiez-le avec l'e-mail d'essai (Modèles d'e-mails).");
+    }
+
+    /** Ligne affichée seulement si MAIL_ALWAYS_TO est rempli. */
+    private function redirection(): array
+    {
+        $address = config('mail.always_to');
+
+        return match (true) {
+            ! $address => [],
+            ! filter_var($address, FILTER_VALIDATE_EMAIL) => [$this->result('Redirection des e-mails', 'erreur', "MAIL_ALWAYS_TO={$address} n'est pas une adresse valide : aucun e-mail ne partira.")],
+            app()->isProduction() => [$this->result('Redirection des e-mails', 'erreur', "Tous les e-mails partent vers {$address}, aucun ne parvient aux candidats ni au personnel. Videz MAIL_ALWAYS_TO.")],
+            default => [$this->result('Redirection des e-mails', 'attention', "Active : tous les e-mails partent vers {$address}, aucun ne parvient aux destinataires réels.")],
+        };
     }
 
     private function queue(): array

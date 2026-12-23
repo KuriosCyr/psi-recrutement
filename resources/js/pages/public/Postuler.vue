@@ -147,7 +147,7 @@ const submit = () => {
             <p class="text-xs text-neutral-600">
                 {{ posting.type }} · Réf. {{ posting.reference }}
             </p>
-            <h1 class="text-xl font-semibold">
+            <h1 class="text-3xl leading-tight font-semibold sm:text-4xl">
                 Postuler : {{ posting.title }}
             </h1>
         </header>

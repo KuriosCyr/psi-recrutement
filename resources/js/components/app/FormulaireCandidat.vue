@@ -4,10 +4,12 @@ defineProps<{ title: string; intro?: string }>();
 </script>
 
 <template>
-    <div class="mx-auto w-full max-w-md space-y-4">
-        <div>
-            <h1 class="text-xl font-semibold">{{ title }}</h1>
-            <p v-if="intro" class="mt-1 text-sm text-neutral-600">
+    <div
+        class="mx-auto w-full max-w-md space-y-5 rounded-2xl border border-[var(--psi-trait)] bg-white p-6 sm:p-8"
+    >
+        <div class="space-y-2">
+            <h1 class="text-3xl leading-tight font-semibold">{{ title }}</h1>
+            <p v-if="intro" class="text-sm leading-relaxed text-neutral-700">
                 {{ intro }}
             </p>
         </div>

@@ -6,7 +6,8 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
+/* Le portail public et l'espace candidat (.theme-clair) restent clairs, même si l'ordinateur est en mode sombre. */
+@custom-variant dark (&:is(.dark *):not(.theme-clair, .theme-clair *));
 
 @theme inline {
     --font-sans:
@@ -88,7 +89,8 @@
     }
 }
 
-:root {
+:root,
+.theme-clair {
     --background: hsl(0 0% 100%);
     --foreground: hsl(0 0% 3.9%);
     --card: hsl(0 0% 100%);
@@ -123,6 +125,39 @@
     --sidebar-border: hsl(0 0% 91%);
     --sidebar-ring: hsl(217.2 91.2% 59.8%);
     --sidebar: hsl(0 0% 98%);
+}
+
+/*
+ * Portail public et espace candidat : style « éditorial chaleureux ».
+ * Fond sable, encre presque noire, titres Fraunces, orange PSI pour les accents.
+ * Les gris de Tailwind y sont remplacés par des gris chauds.
+ */
+.theme-clair {
+    color-scheme: light;
+    font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+    --background: #fffdf9;
+    --foreground: var(--psi-encre);
+    --primary: var(--psi-encre);
+    --primary-foreground: var(--psi-sable);
+    --accent: #f3ece0;
+    --accent-foreground: var(--psi-encre);
+    --muted: #f3ece0;
+    --muted-foreground: #5e5446;
+    --border: var(--psi-trait);
+    --input: #ded3c1;
+    --ring: var(--psi-ocre);
+    --radius: 0.625rem;
+    --color-gray-200: var(--psi-trait);
+    --color-neutral-50: #faf6ef;
+    --color-neutral-100: #f3ece0;
+    --color-neutral-200: #e9dfcf;
+    --color-neutral-300: #ded3c1;
+    --color-neutral-400: #b3a690;
+    --color-neutral-500: #857865;
+    --color-neutral-600: #6b604f;
+    --color-neutral-700: #5e5446;
+    --color-neutral-800: #3d352a;
+    --color-neutral-900: var(--psi-encre);
 }
 
 .dark {
@@ -173,18 +208,18 @@
 /* Classes communes de l'application (formulaires, boutons, tableaux) */
 @layer components {
     .champ {
-        @apply block w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs sm:text-sm;
+        @apply block w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-neutral-400 sm:text-sm;
         @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
     }
     .btn,
     .btn-primaire,
     .btn-secondaire,
     .btn-danger {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,opacity,transform] duration-200 active:scale-[0.97];
         @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primaire {
-        @apply bg-primary text-primary-foreground hover:opacity-90;
+        @apply bg-primary text-primary-foreground shadow-xs hover:opacity-90 hover:shadow-md;
     }
     .btn-secondaire {
         @apply border-input bg-background text-foreground hover:bg-accent;
@@ -207,11 +242,70 @@
     .carte {
         @apply rounded-lg border bg-card p-4 text-card-foreground;
     }
+    /* Apparition en douceur, décalée par élément avec --delai */
+    .apparition {
+        animation: apparition 0.4s ease-out both;
+        animation-delay: var(--delai, 0ms);
+    }
     .etiquette {
         @apply inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground;
     }
     .lien {
         @apply font-medium text-primary underline underline-offset-2 hover:opacity-80;
+    }
+
+    /* Piste B, dans le portail seulement */
+    .theme-clair :is(h1, h2, .titre-serif) {
+        font-family: 'Fraunces Variable', Georgia, serif;
+        letter-spacing: -0.01em;
+    }
+    .theme-clair .champ {
+        @apply rounded-[10px] px-4 py-3 shadow-none hover:border-neutral-400 focus-visible:border-[var(--psi-ocre)] focus-visible:ring-[3px] focus-visible:ring-[var(--psi-ocre)]/20;
+    }
+    .theme-clair .btn,
+    .theme-clair .btn-primaire,
+    .theme-clair .btn-secondaire,
+    .theme-clair .btn-danger {
+        @apply rounded-[10px] px-5 py-3 font-semibold;
+    }
+    .theme-clair .btn-petit {
+        @apply px-3 py-1.5 text-xs;
+    }
+    .theme-clair .btn-primaire {
+        @apply shadow-none hover:bg-[#2b241b] hover:opacity-100 hover:shadow-[0_10px_24px_-12px_rgba(29,26,22,0.6)];
+    }
+    .theme-clair .btn-secondaire {
+        @apply border-[var(--psi-trait)] bg-white hover:border-[var(--psi-encre)] hover:bg-white;
+    }
+    .theme-clair .lien {
+        @apply text-[var(--psi-ocre)] decoration-[var(--psi-accent)] decoration-2 underline-offset-4 hover:text-[#6e3a00] hover:opacity-100;
+    }
+    .theme-clair .carte {
+        @apply rounded-2xl border-[var(--psi-trait)] bg-white p-6;
+    }
+    .theme-clair .etiquette {
+        @apply bg-[#f3ece0] text-[var(--psi-encre)];
+    }
+    /* Ligne d'avis : s'élargit au survol, le titre se souligne en orange */
+    .ligne-avis {
+        @apply rounded-xl border-b border-[var(--psi-trait)] transition-[background-color,padding] duration-300 hover:bg-white sm:hover:px-7;
+    }
+    .ligne-avis .ligne-avis-titre {
+        background-image: linear-gradient(var(--psi-accent), var(--psi-accent));
+        background-repeat: no-repeat;
+        background-position: 0 100%;
+        background-size: 0 2px;
+        transition: background-size 0.35s ease;
+    }
+    .ligne-avis:hover .ligne-avis-titre,
+    .ligne-avis:focus-within .ligne-avis-titre {
+        background-size: 100% 2px;
+    }
+    .ligne-avis .ligne-avis-fleche {
+        @apply transition-transform duration-300;
+    }
+    .ligne-avis:hover .ligne-avis-fleche {
+        @apply translate-x-1.5 text-[var(--psi-ocre)];
     }
 }
 
@@ -230,4 +324,21 @@
 }
 .texte-riche a {
     @apply underline;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
 }

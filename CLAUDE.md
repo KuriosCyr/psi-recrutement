@@ -43,6 +43,8 @@ Laravel 12, Inertia 2, Vue 3 (TypeScript), Pest 4, MySQL 8, PHP 8.3 ou plus. Tou
 - **Deux `php.ini` sous WAMP** : celui d'Apache (le site) et celui de la ligne de commande (`artisan`, Composer).
 - **`php artisan pail`** ne fonctionne pas sous Windows : lire `storage/logs/laravel.log`.
 - **E-mails** : `MAIL_MAILER=log` n'envoie rien. Avec `QUEUE_CONNECTION=database`, rien ne part sans `queue:work`.
+- **Essais avec un vrai SMTP** : remplir `MAIL_ALWAYS_TO` d'abord (les candidats de démonstration ont des adresses réalistes). `MAIL_SCHEME` vaut `null` (port 587) ou `smtps` (465), jamais `tls`.
+- **Portail et espace candidat** : `PublicLayout` pose `.theme-clair`, qui garde le thème clair et le style éditorial (Fraunces, sable, encre) même si l'ordinateur est en mode sombre. Les classes `champ`, `btn-*`, `lien` y sont restylées dans `app.css` ; l'espace interne n'est pas concerné.
 - **`.env` modifié** : `php artisan config:clear`. `VITE_APP_NAME` est lu à la compilation : relancer `npm run build`.
 - **Content-Security-Policy** (`SecurityHeaders`) : un script extérieur ou écrit dans une page Blade est bloqué par le navigateur.
 - **Relations chargées partiellement** : une policy qui lit `status` échoue si la colonne n'est pas dans le `select`.

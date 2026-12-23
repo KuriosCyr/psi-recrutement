@@ -79,20 +79,30 @@ server {
 
 ## 3. Installation sous Windows (WAMP)
 
-> Cette procédure n'a pas encore été rejouée sur un vrai poste Windows. Après l'étape 6, `php artisan recrutement:diagnostic` dit ce qui manque.
+> Procédure rejouée le 23 décembre 2026 sur Windows 11 avec WampServer (Apache 2.4.58, PHP 8.3.0, MySQL 8.2.0, MariaDB 11.2.2 installé à côté). Après l'étape 6, `php artisan recrutement:diagnostic` dit ce qui manque.
 
 1. Installez **WampServer 3.3 ou plus** (PHP 8.3 ou plus, MySQL 8), **Composer** (getcomposer.org, installeur Windows : choisissez le `php.exe` de `C:\wamp64\bin\php\php8.3.x`), **Node.js 22 LTS** et **Git**.
-2. **Extensions PHP** (icône WAMP → PHP → Extensions) : `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `zip`, `intl`. WAMP a deux fichiers `php.ini` : celui du site (menu WAMP) et celui de la ligne de commande (`C:\wamp64\bin\php\php8.3.x\php.ini`). Faites les mêmes réglages dans les deux, avec `upload_max_filesize = 10M` et `post_max_size = 12M`.
-3. **Modules Apache** (icône WAMP → Apache → Modules) : `rewrite_module`, `deflate_module`, `headers_module`, `expires_module`. Redémarrez les services.
-4. Dans phpMyAdmin, créez la base `psi_recrutement` (interclassement `utf8mb4_unicode_ci`). Choisissez bien le serveur **MySQL** : WAMP propose aussi MariaDB, sur un autre port.
+   - **Plusieurs versions de Node sur le poste** (nvm, fnm) : vérifiez `node -v` dans le dossier du projet. Une version 18 fait échouer `npm run build` (Vite 7). Avec fnm : `fnm install 22`, puis `fnm use 22` dans le terminal où vous lancez `npm`.
+2. **Extensions PHP** (icône WAMP → PHP → Extensions) : `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `zip`, `intl`. WAMP a deux fichiers `php.ini` : celui du site (`C:\wamp64\bin\php\php8.3.x\phpForApache.ini`, ouvert par le menu WAMP) et celui de la ligne de commande (`C:\wamp64\bin\php\php8.3.x\php.ini`). Les extensions doivent être actives dans les deux.
+   - **Taille des fichiers envoyés** : il faut au moins `upload_max_filesize = 10M` et `post_max_size = 12M`. Des valeurs plus hautes conviennent. Ces deux fichiers servent à **tous** les sites du poste : plutôt que de les modifier, réglez ces limites pour ce seul site dans l'hôte virtuel (étape 7).
+3. **Modules Apache** (icône WAMP → Apache → Modules) : `rewrite_module` est **obligatoire**. `deflate_module`, `headers_module` et `expires_module` sont conseillés (compression et cache) ; sans eux, le site fonctionne. Redémarrez les services.
+4. Dans phpMyAdmin, créez la base `psi_recrutement` (interclassement `utf8mb4_unicode_ci`). Choisissez bien le serveur **MySQL** : WAMP propose aussi MariaDB, sur un autre port (par défaut MySQL écoute sur **3306**, MariaDB sur **3307** ; voir `mysqlPortUsed` dans `C:\wamp64\wampmanager.conf`). En ligne de commande :
+
+```bat
+C:\wamp64\bin\mysql\mysql8.x.x\bin\mysql.exe -h127.0.0.1 -P3306 -uroot -e "CREATE DATABASE psi_recrutement CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci"
+```
+
 5. Récupérez le code et préparez `.env` **avant** de compiler (le nom du site est lu à la compilation) :
 
 ```bat
 cd C:\wamp64\www
 git clone https://github.com/KuriosCyr/psi-recrutement.git
 cd psi-recrutement
+git config core.fileMode false
 copy .env.example .env
 ```
+
+   `git config core.fileMode false` évite que Git signale `artisan` comme modifié : Windows ne connaît pas le droit d'exécution.
 
    Dans `.env`, pour un poste de travail :
 
@@ -103,6 +113,7 @@ DB_DATABASE=psi_recrutement
 DB_USERNAME=root
 DB_PASSWORD=
 QUEUE_CONNECTION=sync
+MAIL_MAILER=log
 ```
 
    `QUEUE_CONNECTION=sync` évite de lancer un traitement à part : les e-mails sont produits tout de suite, dans `storage\logs\laravel.log`. Sur un serveur, gardez `database` (section 5).
@@ -118,19 +129,61 @@ php artisan migrate --seed
 php artisan recrutement:diagnostic
 ```
 
-7. Créez un **hôte virtuel** (page d'accueil de WAMP → « Ajouter un Virtual Host ») : nom `recrutement.local`, chemin `C:/wamp64/www/psi-recrutement/public`. Redémarrez les services, y compris le DNS (clic droit sur l'icône → Outils).
-8. Ouvrez `http://recrutement.local`. L'espace interne est à `http://recrutement.local/interne`. Connecté en administrateur, le tableau de bord affiche l'**état du système**.
+   `php artisan key:generate` seulement si `APP_KEY` est vide dans `.env` : une nouvelle clé rend illisibles les sessions et données chiffrées existantes. Comptez plusieurs minutes pour `composer install`, `npm ci` et `npm run build` sur un poste Windows (antivirus). À ce stade, le diagnostic signale deux points « À voir » normaux : e-mails écrits dans le journal, tâches automatiques jamais lancées.
+
+7. Créez un **hôte virtuel** `recrutement.local` vers `C:/wamp64/www/psi-recrutement/public`.
+   - **Par WAMP** : page d'accueil de WAMP (http://localhost) → « Add a Virtual Host », puis clic droit sur l'icône → Outils → Redémarrer le DNS.
+   - **À la main** : ajoutez ce bloc à la fin de `C:\wamp64\bin\apache\apache2.4.x\conf\extra\httpd-vhosts.conf`. Les deux lignes `php_value` règlent la taille des fichiers pour ce site seulement :
+
+```apache
+<VirtualHost *:80>
+  ServerName recrutement.local
+  DocumentRoot "C:/wamp64/www/psi-recrutement/public"
+  <Directory "C:/wamp64/www/psi-recrutement/public/">
+    Options -Indexes +FollowSymLinks
+    AllowOverride All
+    Require local
+  </Directory>
+  php_value upload_max_filesize 10M
+  php_value post_max_size 12M
+</VirtualHost>
+```
+
+   Ajoutez ensuite `127.0.0.1 recrutement.local` au fichier `C:\Windows\System32\drivers\etc\hosts` : il faut l'ouvrir **en administrateur** (Bloc-notes lancé en administrateur), sinon l'enregistrement est refusé. Vérifiez la configuration avec `httpd.exe -t` (dossier `bin` d'Apache), puis redémarrez Apache (icône WAMP → Redémarrer les services).
+
+8. Ouvrez `http://recrutement.local`. L'espace interne est à `http://recrutement.local/interne`. Connecté en administrateur, le tableau de bord affiche l'**état du système**, avec les limites de `php.ini` vues par le site (celles du diagnostic sont celles de la ligne de commande).
+9. **E-mails réels** — avant le premier envoi avec la démonstration, mettez votre adresse dans `MAIL_ALWAYS_TO` : tous les e-mails partent alors vers elle seule. Les candidats fictifs ont des adresses en gmail.com, outlook.fr…, qui peuvent appartenir à de vraies personnes. Puis :
+
+```
+MAIL_MAILER=smtp
+MAIL_SCHEME=null
+MAIL_HOST=smtp.office365.com
+MAIL_PORT=587
+MAIL_USERNAME=recrutement@exemple.org
+MAIL_PASSWORD=...
+MAIL_FROM_ADDRESS="recrutement@exemple.org"
+MAIL_ALWAYS_TO=votre.adresse@exemple.org
+```
+
+   - Ce projet utilise `MAIL_SCHEME`, pas `MAIL_ENCRYPTION` : `null` avec le port 587 (STARTTLS), `smtps` avec le port 465. Ne recopiez pas `MAIL_ENCRYPTION=tls` d'un autre projet : la valeur `tls` dans `MAIL_SCHEME` fait échouer l'envoi.
+   - Gmail : `smtp.gmail.com`, port 587, et un **mot de passe d'application** (16 caractères), pas le mot de passe du compte.
+   - Office 365 : SMTP AUTH doit être activé sur la boîte, et `MAIL_FROM_ADDRESS` doit être l'adresse du compte connecté.
+   - Lancez `php artisan config:clear`, vérifiez que l'état du système affiche « Redirection des e-mails : active », puis testez avec **Modèles d'e-mails → M'envoyer un essai** (administrateur). **Videz `MAIL_ALWAYS_TO` avant la mise en service.**
 
 Sans hôte virtuel, `php artisan serve` suffit pour essayer, avec `APP_URL=http://127.0.0.1:8000`.
 
 | Problème | Cause probable |
 |---|---|
 | Page d'accueil correcte, 404 Apache sur le reste | `rewrite_module` désactivé, ou hôte virtuel qui ne pointe pas sur `public` |
+| `recrutement.local` introuvable dans le navigateur | ligne absente du fichier `hosts` (enregistré sans droits administrateur ?), ou Apache pas redémarré |
 | `could not find driver` | `pdo_mysql` absent du `php.ini` de la ligne de commande |
 | `Access denied` ou `Connection refused` | mauvais compte ou mauvais port dans `.env` (MySQL ou MariaDB) |
 | `cURL error 60` avec Composer | installez Composer avec le PHP de WAMP, ou renseignez `curl.cainfo` dans `php.ini` |
+| `npm run build` échoue dès le début | Node trop ancien : `node -v` doit afficher 20 ou plus (22 conseillé) |
 | `Vite manifest not found` | `npm run build` pas lancé |
 | Une modification de `.env` sans effet | `php artisan config:clear` |
+| Envoi d'essai refusé : `535` ou `Authentication unsuccessful` | mot de passe refusé (Gmail : mot de passe d'application ; Office 365 : SMTP AUTH désactivé sur la boîte) |
+| Envoi d'essai refusé : `SendAsDenied` (Office 365) | `MAIL_FROM_ADDRESS` différente du compte connecté |
 
 ## 4. Comptes de démonstration
 
@@ -231,6 +284,7 @@ L'ID du locataire est obligatoire : s'il est vide ou vaut `common`, `organizatio
 - [ ] `APP_ENV=production`, `APP_DEBUG=false`, `APP_URL` en **https**, `SESSION_SECURE_COOKIE=true`
 - [ ] `php artisan config:cache && php artisan route:cache && php artisan view:cache`
 - [ ] `MAIL_MAILER=smtp` configuré et testé (un e-mail réel reçu)
+- [ ] `MAIL_ALWAYS_TO` **vide** (l'état du système passe en erreur sinon)
 - [ ] File d'attente et planificateur en service (sections 5 et 6)
 - [ ] `php artisan db:seed --class=InitialSeeder` (et **pas** le jeu de démonstration)
 - [ ] Couleurs confirmées avec la charte officielle (section 9), texte « Protection des données » validé
