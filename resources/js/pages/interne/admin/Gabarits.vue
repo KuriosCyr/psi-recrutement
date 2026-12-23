@@ -3,6 +3,7 @@ import { router, useForm } from '@inertiajs/vue3';
 import { ref } from 'vue';
 import Champ from '@/components/app/Champ.vue';
 import Page from '@/components/app/Page.vue';
+import { sendJson } from '@/lib/http';
 
 const props = defineProps<{ templates: any[] }>();
 const current = ref<any>(props.templates[0] ?? null);
@@ -10,7 +11,36 @@ const form = useForm({
     subject: current.value?.subject ?? '',
     body: current.value?.body ?? '',
 });
+const preview = ref<{ subject: string; html: string } | null>(null);
+const previewing = ref(false);
+const url = () => `/interne/admin/gabarits/${current.value.id}`;
+const showPreview = async () => {
+    previewing.value = true;
+    form.clearErrors();
+
+    try {
+        const response = await sendJson('POST', `${url()}/apercu`, form.data());
+        const result = await response.json();
+
+        if (response.status === 422) {
+            Object.entries(result.errors as Record<string, string[]>).forEach(
+                ([field, messages]) =>
+                    form.setError(field as 'subject' | 'body', messages[0]),
+            );
+        } else if (response.ok) {
+            preview.value = result;
+        } else {
+            throw new Error(String(response.status));
+        }
+    } catch {
+        form.setError('body', "L'aperçu n'a pas pu être chargé. Réessayez.");
+    } finally {
+        previewing.value = false;
+    }
+};
+const sendTest = () => form.post(`${url()}/essai`, { preserveScroll: true });
 const open = (t: any) => {
+    preview.value = null;
     current.value = t;
     form.subject = t.subject;
     form.body = t.body;
@@ -111,6 +141,22 @@ const reset = () =>
                         Enregistrer
                     </button>
                     <button
+                        type="button"
+                        class="btn-secondaire"
+                        :disabled="previewing"
+                        @click="showPreview"
+                    >
+                        Aperçu
+                    </button>
+                    <button
+                        type="button"
+                        class="btn-secondaire"
+                        :disabled="form.processing"
+                        @click="sendTest"
+                    >
+                        M'envoyer un essai
+                    </button>
+                    <button
                         v-if="current.modified"
                         type="button"
                         class="btn-secondaire"
@@ -119,6 +165,20 @@ const reset = () =>
                         Rétablir le texte par défaut
                     </button>
                 </div>
+                <section v-if="preview" aria-labelledby="apercu">
+                    <h3 id="apercu" class="mb-2 text-sm">
+                        <span class="text-muted-foreground"
+                            >Aperçu avec des données fictives. Objet :</span
+                        >
+                        <strong> {{ preview.subject }}</strong>
+                    </h3>
+                    <iframe
+                        :srcdoc="preview.html"
+                        sandbox=""
+                        title="Aperçu de l'e-mail"
+                        class="h-[36rem] w-full rounded-md border bg-white"
+                    />
+                </section>
             </form>
         </div>
     </Page>

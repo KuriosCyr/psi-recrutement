@@ -66,5 +66,10 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('candidature', $perIp(6));
         RateLimiter::for('televersement', $perIp(30));
         RateLimiter::for('alertes', $perIp(5));
+        // QCM : limite par lien personnel. Des candidats réunis dans une même salle partagent la même adresse IP.
+        RateLimiter::for('qcm', fn (Request $request) => [
+            Limit::perMinute(60)->by('qcm|'.$request->route('token')),
+            Limit::perMinute(3000)->by('qcm-ip|'.$request->ip()),
+        ]);
     }
 }

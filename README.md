@@ -79,35 +79,58 @@ server {
 
 ## 3. Installation sous Windows (WAMP)
 
-1. **WampServer 3.3 ou plus**, avec PHP 8.3 sélectionné (icône WAMP → PHP → Version) et MySQL 8.
-2. **Extensions PHP** (icône WAMP → PHP → Extensions PHP) : cochez `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `zip`, `intl`. Faites de même pour le PHP en ligne de commande (`php.ini` du dossier `bin\php\php8.3.x`).
-3. **Modules Apache** (icône WAMP → Apache → Modules Apache) : cochez `rewrite_module`, `deflate_module`, `headers_module`, `expires_module`. Les deux derniers et `deflate` servent à la compression et au cache.
-4. Installez **Composer** (getcomposer.org, installeur Windows) et **Node.js LTS**.
-5. Décompressez l'archive dans `C:\wamp64\www\psi-recrutement`.
-6. Créez un **hôte virtuel** (page d'accueil de WAMP → « Ajouter un Virtual Host ») : nom `recrutement.local`, chemin `C:/wamp64/www/psi-recrutement/public`. Redémarrez les services, y compris le DNS.
-7. Dans phpMyAdmin, créez la base `psi_recrutement` (interclassement `utf8mb4_unicode_ci`).
-8. Dans une invite de commandes :
+> Cette procédure n'a pas encore été rejouée sur un vrai poste Windows. Après l'étape 6, `php artisan recrutement:diagnostic` dit ce qui manque.
+
+1. Installez **WampServer 3.3 ou plus** (PHP 8.3 ou plus, MySQL 8), **Composer** (getcomposer.org, installeur Windows : choisissez le `php.exe` de `C:\wamp64\bin\php\php8.3.x`), **Node.js 22 LTS** et **Git**.
+2. **Extensions PHP** (icône WAMP → PHP → Extensions) : `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `gd`, `zip`, `intl`. WAMP a deux fichiers `php.ini` : celui du site (menu WAMP) et celui de la ligne de commande (`C:\wamp64\bin\php\php8.3.x\php.ini`). Faites les mêmes réglages dans les deux, avec `upload_max_filesize = 10M` et `post_max_size = 12M`.
+3. **Modules Apache** (icône WAMP → Apache → Modules) : `rewrite_module`, `deflate_module`, `headers_module`, `expires_module`. Redémarrez les services.
+4. Dans phpMyAdmin, créez la base `psi_recrutement` (interclassement `utf8mb4_unicode_ci`). Choisissez bien le serveur **MySQL** : WAMP propose aussi MariaDB, sur un autre port.
+5. Récupérez le code et préparez `.env` **avant** de compiler (le nom du site est lu à la compilation) :
 
 ```bat
-cd C:\wamp64\www\psi-recrutement
+cd C:\wamp64\www
+git clone https://github.com/KuriosCyr/psi-recrutement.git
+cd psi-recrutement
+copy .env.example .env
+```
+
+   Dans `.env`, pour un poste de travail :
+
+```
+APP_URL=http://recrutement.local
+DB_PORT=3306
+DB_DATABASE=psi_recrutement
+DB_USERNAME=root
+DB_PASSWORD=
+QUEUE_CONNECTION=sync
+```
+
+   `QUEUE_CONNECTION=sync` évite de lancer un traitement à part : les e-mails sont produits tout de suite, dans `storage\logs\laravel.log`. Sur un serveur, gardez `database` (section 5).
+
+6. Installez, compilez, chargez la démonstration :
+
+```bat
 composer install
+php artisan key:generate
 npm ci
 npm run build
-copy .env.example .env
-php artisan key:generate
+php artisan migrate --seed
+php artisan recrutement:diagnostic
 ```
 
-9. Ouvrez `.env` : `APP_URL=http://recrutement.local`, `DB_DATABASE=psi_recrutement`, `DB_USERNAME=root`, `DB_PASSWORD=` (ou votre compte dédié).
-10. Puis :
+7. Créez un **hôte virtuel** (page d'accueil de WAMP → « Ajouter un Virtual Host ») : nom `recrutement.local`, chemin `C:/wamp64/www/psi-recrutement/public`. Redémarrez les services, y compris le DNS (clic droit sur l'icône → Outils).
+8. Ouvrez `http://recrutement.local`. L'espace interne est à `http://recrutement.local/interne`. Connecté en administrateur, le tableau de bord affiche l'**état du système**.
 
-```bat
-php artisan migrate
-php artisan db:seed
-```
+Sans hôte virtuel, `php artisan serve` suffit pour essayer, avec `APP_URL=http://127.0.0.1:8000`.
 
-11. Ouvrez `http://recrutement.local`. L'espace interne est à `http://recrutement.local/interne`.
-
-> Dans `php.ini`, vérifiez `upload_max_filesize = 10M` et `post_max_size = 12M` (les pièces des candidats sont limitées à 5 Mo par défaut, les termes de référence à 10 Mo).
+| Problème | Cause probable |
+|---|---|
+| Page d'accueil correcte, 404 Apache sur le reste | `rewrite_module` désactivé, ou hôte virtuel qui ne pointe pas sur `public` |
+| `could not find driver` | `pdo_mysql` absent du `php.ini` de la ligne de commande |
+| `Access denied` ou `Connection refused` | mauvais compte ou mauvais port dans `.env` (MySQL ou MariaDB) |
+| `cURL error 60` avec Composer | installez Composer avec le PHP de WAMP, ou renseignez `curl.cainfo` dans `php.ini` |
+| `Vite manifest not found` | `npm run build` pas lancé |
+| Une modification de `.env` sans effet | `php artisan config:clear` |
 
 ## 4. Comptes de démonstration
 
@@ -173,12 +196,13 @@ Une seule ligne à programmer ; Laravel répartit ensuite les tâches.
 |---|---|---|
 | `recrutement:cloturer-avis` | chaque heure | clôt les avis dont la date limite est passée |
 | `recrutement:envoyer-alertes` | chaque heure | envoie les nouveaux avis aux abonnés |
-| `recrutement:rappels-convocations` | 8 h | rappel la veille d'une épreuve ; clôt les QCM abandonnés |
+| `recrutement:rappels-convocations` | 8 h | rappel la veille d'une épreuve |
+| QCM dont le temps est écoulé | toutes les 5 min | note les tests jamais envoyés, sur les réponses enregistrées |
 | `recrutement:relancer-evaluateurs` | 9 h | relance les membres de comité en retard |
 | `recrutement:anonymiser` | 2 h | anonymise les dossiers non retenus après N mois (24 par défaut) |
 | `recrutement:purger-televersements` | 3 h | supprime les fichiers provisoires de plus de 48 h |
 
-`php artisan schedule:list` affiche le calendrier. Chaque commande peut se lancer à la main.
+`php artisan schedule:list` affiche le calendrier, `php artisan recrutement:diagnostic` signale un planificateur ou une file d'attente à l'arrêt. L'administrateur voit la même chose sur son tableau de bord. Chaque commande peut se lancer à la main.
 
 ## 7. Connexion Microsoft (Entra ID)
 

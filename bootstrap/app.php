@@ -10,6 +10,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Middleware\AddLinkHeadersForPreloadedAssets;
 use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -43,4 +44,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             return back()->with('error', $e->getMessage());
         });
+
+        // Page restée ouverte trop longtemps : on revient au formulaire avec un message, sans perdre la saisie.
+        $exceptions->respond(fn (Response $response, Throwable $e, Request $request) => $response->getStatusCode() === 419 && $request->header('X-Inertia')
+            ? back(303)->with('error', 'La page est restée ouverte trop longtemps. Elle vient d\'être actualisée : recommencez.')
+            : $response);
     })->create();

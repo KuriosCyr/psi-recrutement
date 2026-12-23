@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\RecruitmentRequest;
 use App\Services\DashboardService;
 use App\Services\ScreeningService;
+use App\Services\SystemHealth;
 use App\Support\Xlsx;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -18,11 +19,12 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 /** Tableau de bord : chacun voit ce qui le concerne ; le pilotage est réservé aux RH et DRH. */
 class DashboardController extends Controller
 {
-    public function index(Request $request, DashboardService $dashboard, ScreeningService $screening): Response
+    public function index(Request $request, DashboardService $dashboard, ScreeningService $screening, SystemHealth $health): Response
     {
         $user = $request->user();
 
         return Inertia::render('Dashboard', [
+            'health' => $user->isAdmin() ? $health->checks() : null,
             'pilotage' => $user->isHr() ? $dashboard->stats() : null,
             'toValidate' => $user->isDrh() ? RecruitmentRequest::query()->where('status', RequestStatus::Soumise)->with('user:id,name')->latest('submitted_at')->get()
                 ->map(fn ($r) => ['id' => $r->id, 'title' => $r->title, 'author' => $r->user?->name, 'submitted_at' => $r->submitted_at?->format('d/m/Y')]) : null,

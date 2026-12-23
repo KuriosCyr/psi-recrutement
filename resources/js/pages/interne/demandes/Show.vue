@@ -78,10 +78,12 @@ const reject = () => {
             <template v-if="request.posting">
                 Avis créé :
                 <Link
+                    v-if="request.posting.can_open"
                     :href="`/interne/avis/${request.posting.id}`"
                     class="lien"
-                    >{{ request.posting.reference }}</Link
-                >
+                    >{{ request.posting.reference }}</Link><strong v-else>{{
+                    request.posting.reference
+                }}</strong>
             </template>
         </div>
 

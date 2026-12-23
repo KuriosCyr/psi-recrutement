@@ -10,6 +10,14 @@ use App\Models\EmailTemplate;
  */
 class EmailTemplates
 {
+    /** Données fictives pour l'aperçu et l'envoi d'essai. */
+    public const SAMPLE = [
+        'prenom' => 'Afi', 'nom' => 'Zinsou', 'poste' => 'Comptable principal(e)', 'reference' => 'PSI-BJ-2026-000', 'dossier' => 'C-26-EXEMPLE',
+        'epreuve' => 'Entretien avec le comité', 'date' => 'lundi 4 janvier 2027 à 09h00', 'lieu' => 'Siège PSI Bénin, Cotonou', 'consignes' => 'Munissez-vous d\'une pièce d\'identité.',
+        'lien' => 'https://exemple.org/lien', 'lien_desabonnement' => 'https://exemple.org/desabonnement', 'motif' => 'Poste non prévu au budget.', 'restant' => '3', 'nombre' => '3', 'contrat' => 'CDI',
+        'type' => 'Offre d\'emploi', 'categorie' => 'Offres d\'emploi', 'date_limite' => '15 janvier 2027', 'demandeur' => 'Koffi Exemple', 'auteur' => 'Koffi Exemple', 'departement' => 'Finances',
+    ];
+
     /** @return array<string, array{name: string, subject: string, body: string, variables: array<int, string>}> */
     public static function defaults(): array
     {

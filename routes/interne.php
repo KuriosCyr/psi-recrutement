@@ -46,6 +46,8 @@ Route::prefix('interne')->group(function () {
             Route::put('utilisateurs/{user}', [UserController::class, 'update'])->name('users.update');
             Route::get('gabarits', [SettingsController::class, 'templates'])->name('templates');
             Route::put('gabarits/{template}', [SettingsController::class, 'updateTemplate'])->name('templates.update');
+            Route::post('gabarits/{template}/apercu', [SettingsController::class, 'previewTemplate'])->name('templates.preview');
+            Route::post('gabarits/{template}/essai', [SettingsController::class, 'testTemplate'])->middleware('throttle:10,1')->name('templates.test');
             Route::get('parametres', [SettingsController::class, 'settings'])->name('settings');
             Route::put('parametres', [SettingsController::class, 'updateSettings'])->name('settings.update');
         });

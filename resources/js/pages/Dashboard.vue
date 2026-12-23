@@ -5,11 +5,17 @@ import PilotageBlocs from '@/components/app/PilotageBlocs.vue';
 import StatutBadge from '@/components/app/StatutBadge.vue';
 
 defineProps<{
+    health: { label: string; level: string; detail: string }[] | null;
     pilotage: any | null;
     toValidate: any[] | null;
     myRequests: any[] | null;
     myCommittees: any[];
 }>();
+const levels: Record<string, { label: string; tone: string }> = {
+    ok: { label: 'OK', tone: 'bg-green-100 text-green-900' },
+    attention: { label: 'À voir', tone: 'bg-amber-100 text-amber-900' },
+    erreur: { label: 'Erreur', tone: 'bg-red-100 text-red-900' },
+};
 </script>
 
 <template>
@@ -118,11 +124,36 @@ defineProps<{
             </ul>
         </section>
 
+        <section v-if="health" class="carte" aria-labelledby="etat">
+            <h2 id="etat" class="mb-2 font-semibold">État du système</h2>
+            <ul class="divide-y text-sm">
+                <li
+                    v-for="c in health"
+                    :key="c.label"
+                    class="grid gap-1 py-2 sm:grid-cols-[11rem_5rem_1fr] sm:items-baseline"
+                >
+                    <span class="font-medium">{{ c.label }}</span>
+                    <span
+                        ><span
+                            class="etiquette"
+                            :class="levels[c.level].tone"
+                            >{{ levels[c.level].label }}</span
+                        ></span
+                    >
+                    <span class="text-muted-foreground">{{ c.detail }}</span>
+                </li>
+            </ul>
+        </section>
+
         <PilotageBlocs v-if="pilotage" :stats="pilotage" compact />
 
         <p
             v-if="
-                !pilotage && !myRequests && !myCommittees.length && !toValidate
+                !health &&
+                !pilotage &&
+                !myRequests &&
+                !myCommittees.length &&
+                !toValidate
             "
             class="text-sm text-muted-foreground"
         >

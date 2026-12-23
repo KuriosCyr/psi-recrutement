@@ -60,7 +60,7 @@ Note des épreuves = (0,70 + 1,60) ÷ 3 × 100 = **76,67 / 100**.
 
 **Entretien avec grille.** Chaque membre note chaque question. On additionne les notes de chaque membre, on fait la moyenne des membres, on ramène au barème de l'épreuve.
 
-**QCM en ligne.** Points des bonnes réponses ÷ total des points × barème de l'épreuve. Temps dépassé sans envoi = 0.
+**QCM en ligne.** Points des bonnes réponses ÷ total des points × barème de l'épreuve. Les réponses sont enregistrées pendant le test : si le temps est dépassé sans envoi, seules comptent celles enregistrées à temps (0 si aucune).
 
 ## Règle 4 — La note finale
 

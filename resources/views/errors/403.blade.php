@@ -1,0 +1,1 @@
+@include('errors.page', ['code' => 403, 'titre' => "Accès refusé", 'texte' => in_array($exception->getMessage(), ['', 'Forbidden', 'This action is unauthorized.', 'Invalid signature.'], true) ? "Vous n'avez pas accès à cette page. Si le lien vient d'un e-mail, il a peut-être expiré." : $exception->getMessage()])

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue';
+import { xsrfToken } from '@/lib/http';
 
 /**
  * Envoi d'un fichier avant le formulaire, pensé pour les connexions lentes :
@@ -26,13 +27,6 @@ const canRetry = ref(false);
 let pending: File | null = null;
 let xhr: XMLHttpRequest | null = null;
 
-const xsrf = () =>
-    decodeURIComponent(
-        document.cookie
-            .split('; ')
-            .find((c) => c.startsWith('XSRF-TOKEN='))
-            ?.split('=')[1] ?? '',
-    );
 const megabytes = (bytes: number) =>
     (bytes / 1048576).toFixed(1).replace('.', ',');
 
@@ -70,7 +64,7 @@ function start(file: File) {
     data.append('file', file);
     xhr = new XMLHttpRequest();
     xhr.open('POST', '/televersements');
-    xhr.setRequestHeader('X-XSRF-TOKEN', xsrf());
+    xhr.setRequestHeader('X-XSRF-TOKEN', xsrfToken());
     xhr.setRequestHeader('Accept', 'application/json');
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
     xhr.timeout = 240000;

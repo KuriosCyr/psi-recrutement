@@ -9,7 +9,7 @@ const form = useForm({
     category: '',
     text: '',
     options: ['', '', '', ''],
-    correct_option: 0,
+    correct_option: null as number | null, // à choisir : jamais de bonne réponse par défaut
     points: 1,
     is_active: true,
 });
@@ -95,6 +95,7 @@ const remove = (id: number) =>
                         <input
                             v-model="form.correct_option"
                             type="radio"
+                            required
                             :value="i"
                             name="correct"
                             :aria-label="`L'option ${i + 1} est la bonne réponse`"

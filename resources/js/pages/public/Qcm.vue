@@ -2,6 +2,7 @@
 import { router, useForm } from '@inertiajs/vue3';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import PublicLayout from '@/layouts/PublicLayout.vue';
+import { sendJson } from '@/lib/http';
 
 const props = defineProps<{
     token: string;
@@ -15,6 +16,7 @@ const props = defineProps<{
     state: 'intro' | 'en_cours' | 'termine' | 'indisponible';
     message: string | null;
     remaining: number;
+    saved: Record<number, number | null>;
     questions: { id: number; text: string; options: string[] }[];
 }>();
 
@@ -35,7 +37,40 @@ const answered = computed(
             .length,
 );
 
+// Chaque réponse est aussi enregistrée sur le serveur : si le téléphone s'éteint, le travail fait est noté.
+const savedAt = ref<'non' | 'oui' | 'attente'>('non');
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+let request: AbortController | undefined;
+const saveDraft = async () => {
+    request?.abort();
+    const current = new AbortController();
+    request = current;
+
+    try {
+        const response = await sendJson(
+            'PUT',
+            `${base}/reponses`,
+            { answers: form.answers },
+            current.signal,
+        );
+
+        if (!response.ok) {
+            throw new Error(String(response.status));
+        }
+
+        // « saved: false » : test clos ou temps écoulé, rien n'a été écrit.
+        savedAt.value = (await response.json()).saved ? 'oui' : 'non';
+    } catch {
+        // Un envoi plus récent a pris le relais : rien à signaler.
+        if (!current.signal.aborted) {
+            savedAt.value = 'attente';
+            saveTimer = setTimeout(saveDraft, 10000);
+        }
+    }
+};
 const submit = () => {
+    clearTimeout(saveTimer);
+    request?.abort();
     offline.value = false;
     form.post(`${base}/reponses`, {
         onSuccess: () => localStorage.removeItem(storageKey),
@@ -50,37 +85,72 @@ const stop = router.on('exception', (event) => {
     offline.value = true;
 });
 
-onMounted(() => {
-    if (props.state !== 'en_cours') {
-        return;
-    }
+// L'heure de fin sert de référence : un téléphone en veille ralentit les minuteries, pas l'horloge.
+let endsAt = 0;
+const tick = () => {
+    seconds.value = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
 
-    // Les réponses sont gardées sur l'appareil : une coupure ou un rechargement ne les efface pas.
+    if (seconds.value === 0) {
+        clearInterval(timer);
+        submit(); // envoi automatique à la fin du temps
+    }
+};
+const begin = () => {
+    // Les réponses sont gardées sur l'appareil et sur le serveur : un rechargement ne les efface pas.
+    let local = {};
+
     try {
-        Object.assign(
-            form.answers,
-            JSON.parse(localStorage.getItem(storageKey) ?? '{}'),
-        );
+        local = JSON.parse(localStorage.getItem(storageKey) ?? '{}');
     } catch {
         /* rien à restaurer */
     }
 
-    timer = setInterval(() => {
-        seconds.value = Math.max(0, seconds.value - 1);
+    Object.assign(form.answers, props.saved, local);
+    endsAt = Date.now() + props.remaining * 1000;
+    seconds.value = props.remaining;
+    clearInterval(timer);
+    timer = setInterval(tick, 1000);
+};
 
-        if (seconds.value === 0) {
-            clearInterval(timer);
-            submit(); // envoi automatique à la fin du temps
-        }
-    }, 1000);
+onMounted(() => {
+    if (props.state === 'en_cours') {
+        begin();
+    }
 });
+// « Commencer » garde la même page affichée : le départ se voit au changement d'état, pas au montage.
+watch(
+    () => props.state,
+    (state) => {
+        if (state === 'en_cours') {
+            begin();
+        } else {
+            clearInterval(timer);
+            clearTimeout(saveTimer);
+        }
+    },
+);
 watch(
     () => form.answers,
-    (a) => localStorage.setItem(storageKey, JSON.stringify(a)),
+    (a) => {
+        if (props.state !== 'en_cours') {
+            return;
+        }
+
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(a));
+        } catch {
+            /* stockage du navigateur indisponible : le serveur garde les réponses */
+        }
+
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveDraft, 1000);
+    },
     { deep: true },
 );
 onUnmounted(() => {
     clearInterval(timer);
+    clearTimeout(saveTimer);
+    request?.abort();
     stop();
 });
 </script>
@@ -116,8 +186,7 @@ onUnmounted(() => {
                 </li>
                 <li>
                     Installez-vous dans un endroit où la connexion est stable.
-                    Vos réponses sont gardées sur votre téléphone en cas de
-                    coupure.
+                    Vos réponses sont enregistrées au fur et à mesure.
                 </li>
                 <li>
                     À la fin du temps, vos réponses sont envoyées
@@ -152,7 +221,17 @@ onUnmounted(() => {
                 aria-live="off"
             >
                 <span class="text-sm"
-                    >{{ answered }} / {{ questions.length }} réponses</span
+                    >{{ answered }} / {{ questions.length }} réponses<span
+                        class="block text-xs text-neutral-600"
+                        role="status"
+                        >{{
+                            savedAt === 'oui'
+                                ? 'Enregistré'
+                                : savedAt === 'attente'
+                                  ? 'Connexion coupée, nouvel essai…'
+                                  : ''
+                        }}</span
+                    ></span
                 >
                 <span
                     class="text-lg font-semibold tabular-nums"
