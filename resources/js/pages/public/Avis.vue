@@ -172,9 +172,10 @@ const subscribe = () =>
 
         <ul class="space-y-3">
             <li
-                v-for="p in postings.data"
+                v-for="(p, i) in postings.data"
                 :key="p.slug"
-                class="rounded-lg border p-4 hover:border-[var(--psi-primaire)]"
+                class="carte-lien apparition"
+                :style="{ '--delai': `${Math.min(i, 8) * 60}ms` }"
             >
                 <p class="text-xs text-neutral-600">
                     {{ p.type }} · {{ p.contract }} · {{ p.location }}

@@ -6,7 +6,8 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
-@custom-variant dark (&:is(.dark *));
+/* Le portail public et l'espace candidat (.theme-clair) restent clairs, même si l'ordinateur est en mode sombre. */
+@custom-variant dark (&:is(.dark *):not(.theme-clair, .theme-clair *));
 
 @theme inline {
     --font-sans:
@@ -88,7 +89,8 @@
     }
 }
 
-:root {
+:root,
+.theme-clair {
     --background: hsl(0 0% 100%);
     --foreground: hsl(0 0% 3.9%);
     --card: hsl(0 0% 100%);
@@ -123,6 +125,10 @@
     --sidebar-border: hsl(0 0% 91%);
     --sidebar-ring: hsl(217.2 91.2% 59.8%);
     --sidebar: hsl(0 0% 98%);
+}
+
+.theme-clair {
+    color-scheme: light;
 }
 
 .dark {
@@ -173,18 +179,18 @@
 /* Classes communes de l'application (formulaires, boutons, tableaux) */
 @layer components {
     .champ {
-        @apply block w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs sm:text-sm;
+        @apply block w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-neutral-400 sm:text-sm;
         @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
     }
     .btn,
     .btn-primaire,
     .btn-secondaire,
     .btn-danger {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap transition-colors;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,opacity,transform] duration-200 active:scale-[0.97];
         @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
     }
     .btn-primaire {
-        @apply bg-primary text-primary-foreground hover:opacity-90;
+        @apply bg-primary text-primary-foreground shadow-xs hover:opacity-90 hover:shadow-md;
     }
     .btn-secondaire {
         @apply border-input bg-background text-foreground hover:bg-accent;
@@ -206,6 +212,15 @@
     }
     .carte {
         @apply rounded-lg border bg-card p-4 text-card-foreground;
+    }
+    /* Carte cliquable (liste des avis) : se soulève au survol */
+    .carte-lien {
+        @apply rounded-lg border bg-card p-4 transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--psi-primaire)] hover:shadow-md;
+    }
+    /* Apparition en douceur, décalée par élément avec --delai */
+    .apparition {
+        animation: apparition 0.4s ease-out both;
+        animation-delay: var(--delai, 0ms);
     }
     .etiquette {
         @apply inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground;
@@ -230,4 +245,21 @@
 }
 .texte-riche a {
     @apply underline;
+}
+
+@keyframes apparition {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+        animation-duration: 1ms !important;
+        animation-delay: 0ms !important;
+        transition-duration: 1ms !important;
+    }
 }

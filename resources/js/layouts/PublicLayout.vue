@@ -14,7 +14,7 @@ const appName = computed(() => usePage().props.name as string);
 
 <template>
     <Head v-if="title" :title="title" />
-    <div class="flex min-h-svh flex-col bg-white text-neutral-900">
+    <div class="theme-clair flex min-h-svh flex-col bg-white text-neutral-900">
         <a
             href="#contenu"
             class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded focus:bg-white focus:p-2"
@@ -46,27 +46,27 @@ const appName = computed(() => usePage().props.name as string);
                 >
                     <Link
                         href="/"
-                        class="rounded px-2 py-2 hover:bg-neutral-100"
+                        class="rounded px-2 py-2 transition-colors duration-200 hover:bg-[var(--psi-fond-doux)] hover:text-[var(--psi-primaire)]"
                         >Avis</Link
                     >
                     <template v-if="candidate">
                         <Link
                             href="/candidat"
-                            class="rounded px-2 py-2 hover:bg-neutral-100"
+                            class="rounded px-2 py-2 transition-colors duration-200 hover:bg-[var(--psi-fond-doux)] hover:text-[var(--psi-primaire)]"
                             >Mon espace</Link
                         >
                         <Link
                             href="/candidat/deconnexion"
                             method="post"
                             as="button"
-                            class="rounded px-2 py-2 hover:bg-neutral-100"
+                            class="rounded px-2 py-2 transition-colors duration-200 hover:bg-[var(--psi-fond-doux)] hover:text-[var(--psi-primaire)]"
                             >Quitter</Link
                         >
                     </template>
                     <template v-else>
                         <Link
                             href="/candidat/connexion"
-                            class="rounded px-2 py-2 hover:bg-neutral-100"
+                            class="rounded px-2 py-2 transition-colors duration-200 hover:bg-[var(--psi-fond-doux)] hover:text-[var(--psi-primaire)]"
                             >Connexion</Link
                         >
                     </template>
@@ -75,7 +75,7 @@ const appName = computed(() => usePage().props.name as string);
         </header>
         <main
             id="contenu"
-            class="mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6"
+            class="apparition mx-auto w-full max-w-5xl flex-1 space-y-4 px-4 py-6"
         >
             <FlashMessages />
             <slot />
