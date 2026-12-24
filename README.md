@@ -309,6 +309,26 @@ npm run types:check       # TypeScript
 
 Les tests utilisent SQLite en mémoire et n'ont besoin ni de MySQL ni de la compilation de l'interface.
 
+### Tests de bout en bout (navigateur réel)
+
+`tests/e2e` rejoue des parcours complets dans Chromium avec Playwright :
+
+- `parcours.spec.ts` : pour chaque rôle (visiteur, candidat, admin, DRH, RH, manager, membre de comité), ouvre toutes les pages accessibles par les liens et échoue sur une erreur serveur, une erreur JavaScript ou un lien cassé ;
+- `candidature.spec.ts` : candidature sans compte (CV, questions de l'avis, consentement) jusqu'à la page de suivi, et retour au résumé des erreurs si le formulaire est incomplet ;
+- `demande.spec.ts` : demande rédigée par le manager, validée par le DRH, transformée en avis par le RH ;
+- `evaluation.spec.ts` : déclaration des conflits d'intérêts puis notation d'un dossier par un membre du comité.
+
+Ils tournent sur une **base à part**, `psi_recrutement_e2e` (à créer une fois, comme la base du site), rechargée avec la démonstration à chaque lancement. Le nom doit finir par `_e2e` : le lancement refuse toute autre base. Le serveur de test est lancé automatiquement sur le port 8010, sans envoi d'e-mail.
+
+```bash
+npm run build                     # l'interface doit être compilée
+npx playwright install chromium   # une fois (ou E2E_CHANNEL=chrome pour utiliser Google Chrome)
+npm run e2e                       # tout, base rechargée (compter 20 à 40 minutes)
+E2E_SKIP_RESET=1 npx playwright test candidature   # un fichier, sans recharger la base
+```
+
+Rapport détaillé (captures et traces des échecs) : `npx playwright show-report`. Avec `AUDIT_DIR=dossier`, le parcours garde une capture de chaque page.
+
 ## 11. Organisation du code
 
 ```

@@ -11,6 +11,7 @@ Laravel 12, Inertia 2, Vue 3 (TypeScript), Pest 4, MySQL 8, PHP 8.3 ou plus. Tou
 | Contrôler l'installation | `php artisan recrutement:diagnostic` |
 | Démonstration (efface la base) | `php artisan migrate:fresh --seed` |
 | Tests | `php artisan test` (SQLite en mémoire, ne touche pas à la base du site) |
+| Bout en bout | `npm run e2e` (Playwright, base `psi_recrutement_e2e` rechargée, README section 10) |
 | Un seul test | `php artisan test --filter="texte du test"` |
 | Compiler l'interface | `npm run build` |
 | Développement | `npm run dev` pendant que WAMP sert le site |
