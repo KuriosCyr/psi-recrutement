@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 import AvisPage from '@/components/app/AvisPage.vue';
 import StatutBadge from '@/components/app/StatutBadge.vue';
+import { note } from '@/lib/format';
 
 const props = defineProps<{
     posting: any;
@@ -139,8 +140,8 @@ const values = (row: any, c: any) =>
                                 <span
                                     :class="
                                         p.pending > 0
-                                            ? 'etiquette bg-amber-100 text-amber-900'
-                                            : 'etiquette bg-green-100 text-green-900'
+                                            ? 'etiquette bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200'
+                                            : 'etiquette bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200'
                                     "
                                     >{{
                                         p.pending > 0
@@ -230,11 +231,12 @@ const values = (row: any, c: any) =>
                                     :key="c.id"
                                     :title="values(r, c)"
                                     :class="{
-                                        'bg-amber-50': cell(r, c)?.discrepancy,
+                                        'bg-amber-50 dark:bg-amber-500/10':
+                                            cell(r, c)?.discrepancy,
                                     }"
                                 >
                                     <template v-if="c.type === 'note'">{{
-                                        cell(r, c)?.mean ?? '—'
+                                        note(cell(r, c)?.mean)
                                     }}</template>
                                     <template v-else>{{
                                         {
@@ -267,18 +269,18 @@ const values = (row: any, c: any) =>
                                 </td>
                                 <td>{{ verdictLabels[r.verdict] }}</td>
                                 <td class="font-semibold">
-                                    {{ r.score ?? '—' }}
+                                    {{ note(r.score) }}
                                 </td>
                                 <td>
                                     <span
                                         class="etiquette"
                                         :class="{
-                                            'bg-green-100 text-green-900':
+                                            'bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200':
                                                 r.suggestion ===
                                                 'preselectionner',
-                                            'bg-red-100 text-red-900':
+                                            'bg-red-100 text-red-900 dark:bg-red-500/15 dark:text-red-200':
                                                 r.suggestion === 'ecarter',
-                                            'bg-amber-100 text-amber-900':
+                                            'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200':
                                                 r.suggestion === 'arbitrage',
                                         }"
                                         >{{
@@ -340,7 +342,7 @@ const values = (row: any, c: any) =>
                     <p
                         v-if="form.errors.reason"
                         role="alert"
-                        class="text-sm text-red-700"
+                        class="text-sm text-red-700 dark:text-red-300"
                     >
                         {{ form.errors.reason }}
                     </p>
@@ -361,7 +363,7 @@ const values = (row: any, c: any) =>
                         <p
                             v-if="form.errors.incomplete_reason"
                             role="alert"
-                            class="text-sm text-red-700"
+                            class="text-sm text-red-700 dark:text-red-300"
                         >
                             {{ form.errors.incomplete_reason }}
                         </p>

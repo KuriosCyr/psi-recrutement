@@ -1,6 +1,14 @@
 <script setup lang="ts">
 import { Link, router, useForm } from '@inertiajs/vue3';
-import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
+import {
+    computed,
+    nextTick,
+    onMounted,
+    onUnmounted,
+    reactive,
+    ref,
+    watch,
+} from 'vue';
 import Champ from '@/components/app/Champ.vue';
 import FileUploader from '@/components/app/FileUploader.vue';
 import type { Uploaded } from '@/components/app/FileUploader.vue';
@@ -131,7 +139,13 @@ const submit = () => {
     })).post(url, {
         preserveScroll: 'errors',
         onSuccess: () => localStorage.removeItem(storageKey),
-        onError: () => document.getElementById('erreurs')?.focus(),
+        // Le résumé des erreurs n'existe qu'au rendu suivant : on attend qu'il soit affiché.
+        onError: () =>
+            nextTick(() => {
+                const resume = document.getElementById('erreurs');
+                resume?.scrollIntoView({ block: 'start' });
+                resume?.focus({ preventScroll: true });
+            }),
     });
 };
 </script>

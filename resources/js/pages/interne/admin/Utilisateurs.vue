@@ -222,9 +222,11 @@ const submit = () => {
                 </thead>
                 <tbody>
                     <tr v-for="u in users.data" :key="u.id">
-                        <td>
-                            {{ u.name }}<br /><span
-                                class="text-xs text-muted-foreground"
+                        <td class="min-w-56">
+                            <span class="font-semibold">{{
+                                u.name
+                            }}</span><br /><span
+                                class="text-xs whitespace-nowrap text-muted-foreground"
                                 >{{ u.email
                                 }}<template v-if="u.microsoft">
                                     · Microsoft lié</template
@@ -240,8 +242,8 @@ const submit = () => {
                                 class="etiquette"
                                 :class="
                                     u.is_active
-                                        ? 'bg-green-100 text-green-900'
-                                        : 'bg-red-100 text-red-900'
+                                        ? 'bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200'
+                                        : 'bg-red-100 text-red-900 dark:bg-red-500/15 dark:text-red-200'
                                 "
                                 >{{ u.is_active ? 'Actif' : 'Désactivé' }}</span
                             >

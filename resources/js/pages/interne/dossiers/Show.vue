@@ -50,7 +50,7 @@ const submit = () =>
         <section
             v-if="duplicates.length"
             role="alert"
-            class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10"
         >
             <p class="font-semibold">
                 Doublon possible : {{ duplicates.length }} autre(s) dossier(s)
@@ -100,7 +100,9 @@ const submit = () =>
                     <div>
                         <label for="reason" class="text-sm font-medium"
                             >Motif
-                            <span v-if="needsReason" class="text-red-700"
+                            <span
+                                v-if="needsReason"
+                                class="text-red-700 dark:text-red-300"
                                 >* obligatoire</span
                             ></label
                         >

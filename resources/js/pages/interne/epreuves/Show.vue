@@ -81,7 +81,7 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                 Modifier
             </button>
             <button
-                v-if="can.manage"
+                v-if="can.manage && test.deletable"
                 type="button"
                 class="btn-secondaire"
                 @click="destroy"
@@ -276,7 +276,7 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                 <p
                     v-if="qcmForm.errors.question_ids"
                     role="alert"
-                    class="text-sm text-red-700"
+                    class="text-sm text-red-700 dark:text-red-300"
                 >
                     {{ qcmForm.errors.question_ids }}
                 </p>
@@ -309,7 +309,11 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                         : 'moyenne des grilles des membres'
                 }}). Vous pouvez seulement signaler une absence.
             </p>
-            <p v-if="resultError" role="alert" class="text-sm text-red-700">
+            <p
+                v-if="resultError"
+                role="alert"
+                class="text-sm text-red-700 dark:text-red-300"
+            >
                 {{ resultError }}
             </p>
             <form @submit.prevent="results.put(`${base}/notes`, opts)">
@@ -329,7 +333,10 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                             <tr
                                 v-for="p in participants"
                                 :key="p.id"
-                                :class="{ 'bg-red-50': p.below_threshold }"
+                                :class="{
+                                    'bg-red-50 dark:bg-red-500/10':
+                                        p.below_threshold,
+                                }"
                             >
                                 <td>
                                     <Link
@@ -421,7 +428,7 @@ const qcmForm = useForm({ question_ids: [...(props.qcm?.selected ?? [])] });
                                         >
                                         <span
                                             v-if="p.below_threshold"
-                                            class="block text-xs font-medium text-red-800"
+                                            class="block text-xs font-medium text-red-800 dark:text-red-300"
                                             >Sous le seuil : non classable</span
                                         >
                                     </td>

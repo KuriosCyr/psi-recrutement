@@ -117,7 +117,7 @@ const go = (status: string) => {
                         <span v-else>Non publiée</span>
                         <span
                             v-if="posting.is_open"
-                            class="etiquette ml-2 bg-green-100 text-green-900"
+                            class="etiquette ml-2 bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200"
                             >Ouverte aux candidatures</span
                         >
                     </dd>

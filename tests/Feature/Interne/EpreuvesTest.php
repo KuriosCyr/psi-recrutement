@@ -269,3 +269,16 @@ it('ne laisse pas le RH écraser une note issue des grilles d\'entretien, mais l
     $this->put("/interne/epreuves/{$test->id}/notes", ['results' => [$application->id => ['absent' => true]]]);
     expect(TestParticipation::query()->first()->absent)->toBeTrue()->and(TestParticipation::query()->first()->score)->toBeNull();
 });
+
+it('ne propose de supprimer une épreuve que si personne n\'y est convoqué ni noté', function () {
+    $posting = avis(PostingStatus::Epreuves);
+    $test = Test::factory()->create(['job_posting_id' => $posting->id]);
+    $this->actingAs(rh());
+
+    $this->get("/interne/epreuves/{$test->id}")->assertInertia(fn ($p) => $p->where('test.deletable', true));
+
+    TestParticipation::query()->create(['test_id' => $test->id, 'application_id' => dossier($posting, S::Convoque)->id, 'convoked_at' => now()]);
+    $this->get("/interne/epreuves/{$test->id}")->assertInertia(fn ($p) => $p->where('test.deletable', false));
+    $this->delete("/interne/epreuves/{$test->id}");
+    expect(Test::query()->whereKey($test->id)->exists())->toBeTrue();
+});

@@ -93,7 +93,11 @@ class TestController extends Controller
 
         return Inertia::render('interne/epreuves/Show', [
             'posting' => JobPostingController::summary($posting),
-            'test' => self::present($test) + ['scheduled_at_input' => $test->scheduled_at?->format('Y-m-d\TH:i')],
+            'test' => self::present($test) + [
+                'scheduled_at_input' => $test->scheduled_at?->format('Y-m-d\TH:i'),
+                // Même règle que destroy() : une épreuve avec des convoqués ou des notes reste.
+                'deletable' => $participations->isEmpty(),
+            ],
             'types' => TestType::options(),
             'participants' => $applications->map(function ($a) use ($participations, $test, $interviewers) {
                 $p = $participations->get($a->id);

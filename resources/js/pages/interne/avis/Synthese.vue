@@ -3,6 +3,7 @@ import { Link, router, useForm } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 import AvisPage from '@/components/app/AvisPage.vue';
 import StatutBadge from '@/components/app/StatutBadge.vue';
+import { note } from '@/lib/format';
 
 const props = defineProps<{
     posting: any;
@@ -47,7 +48,7 @@ const notify = () =>
         `Envoyer la réponse par e-mail à ${props.pendingNotifications} candidat(s) ?`,
     ) && router.post(`${base}/notifications`, {}, { preserveScroll: true });
 const testCell = (row: any, id: number) =>
-    row.tests[id]?.absent ? 'Absent' : (row.tests[id]?.score ?? '—');
+    row.tests[id]?.absent ? 'Absent' : note(row.tests[id]?.score);
 </script>
 
 <template>
@@ -122,7 +123,9 @@ const testCell = (row: any, id: number) =>
                         <tr
                             v-for="r in rows"
                             :key="r.id"
-                            :class="{ 'bg-red-50': !r.classable }"
+                            :class="{
+                                'bg-red-50 dark:bg-red-500/10': !r.classable,
+                            }"
                         >
                             <td class="text-base font-semibold">
                                 {{ r.rank ?? (r.classable ? '—' : 'NC') }}
@@ -142,13 +145,13 @@ const testCell = (row: any, id: number) =>
                                 >
                                 <span
                                     v-if="!r.classable"
-                                    class="block text-xs font-medium text-red-800"
+                                    class="block text-xs font-medium text-red-800 dark:text-red-300"
                                     >Non classable :
                                     {{ r.reasons.join(', ') }}</span
                                 >
                                 <span
                                     v-else-if="!r.complete"
-                                    class="block text-xs text-amber-800"
+                                    class="block text-xs text-amber-800 dark:text-amber-300"
                                     >Notes incomplètes<template
                                         v-if="r.missing.length"
                                     >
@@ -157,13 +160,13 @@ const testCell = (row: any, id: number) =>
                                     ></span
                                 >
                             </td>
-                            <td>{{ r.screening ?? '—' }}</td>
+                            <td>{{ note(r.screening) }}</td>
                             <td v-for="t in tests" :key="t.id">
                                 {{ testCell(r, t.id) }}
                             </td>
-                            <td>{{ r.tests_score ?? '—' }}</td>
+                            <td>{{ note(r.tests_score) }}</td>
                             <td class="text-base font-semibold">
-                                {{ r.final ?? '—' }}
+                                {{ note(r.final) }}
                             </td>
                             <td>
                                 <select
@@ -235,7 +238,7 @@ const testCell = (row: any, id: number) =>
                 <p
                     class="text-sm"
                     :class="{
-                        'font-medium text-amber-800':
+                        'font-medium text-amber-800 dark:text-amber-300':
                             retained > posting.positions_count,
                     }"
                 >

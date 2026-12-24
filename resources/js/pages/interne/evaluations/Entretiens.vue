@@ -71,12 +71,12 @@ const declare = (candidate: any, hasConflict: boolean) => {
                         <td>
                             <span
                                 v-if="c.has_conflict"
-                                class="etiquette bg-red-100 text-red-900"
+                                class="etiquette bg-red-100 text-red-900 dark:bg-red-500/15 dark:text-red-200"
                                 >Conflit déclaré</span
                             >
                             <span
                                 v-else-if="c.declared"
-                                class="etiquette bg-green-100 text-green-900"
+                                class="etiquette bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200"
                                 >Aucun lien</span
                             >
                             <span v-else-if="canScore" class="space-x-2">
@@ -102,7 +102,7 @@ const declare = (candidate: any, hasConflict: boolean) => {
                                 class="etiquette"
                                 :class="
                                     c.scored
-                                        ? 'bg-green-100 text-green-900'
+                                        ? 'bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200'
                                         : ''
                                 "
                                 >{{

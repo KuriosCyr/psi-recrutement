@@ -263,7 +263,7 @@ const lift = (id: number) => {
                 <p
                     v-if="grid.errors.criteria"
                     role="alert"
-                    class="text-sm text-red-700"
+                    class="text-sm text-red-700 dark:text-red-300"
                 >
                     {{ grid.errors.criteria }}
                 </p>

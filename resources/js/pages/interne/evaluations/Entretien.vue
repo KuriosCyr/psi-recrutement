@@ -53,7 +53,7 @@ const max = computed(() =>
         >
         <p
             v-if="!declared"
-            class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm"
+            class="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-500/30 dark:bg-amber-500/10"
         >
             Déclarez d'abord si vous connaissez ce candidat, depuis la liste des
             entretiens.
@@ -105,7 +105,7 @@ const max = computed(() =>
                 <p
                     v-if="err(`scores.${q.id}.score`)"
                     role="alert"
-                    class="text-sm text-red-700"
+                    class="text-sm text-red-700 dark:text-red-300"
                 >
                     {{ err(`scores.${q.id}.score`) }}
                 </p>

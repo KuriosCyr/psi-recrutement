@@ -111,7 +111,7 @@ const remove = (id: number) =>
                 <p
                     v-if="form.errors.options"
                     role="alert"
-                    class="text-sm text-red-700"
+                    class="text-sm text-red-700 dark:text-red-300"
                 >
                     {{ form.errors.options }}
                 </p>
@@ -170,7 +170,7 @@ const remove = (id: number) =>
                         v-for="(o, i) in q.options"
                         :key="i"
                         :class="{
-                            'font-semibold text-green-800':
+                            'font-semibold text-green-800 dark:text-lime-300':
                                 i === q.correct_option,
                         }"
                     >

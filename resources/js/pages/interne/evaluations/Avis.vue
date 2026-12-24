@@ -173,17 +173,17 @@ const declareConflict = (a: any) => {
                             <td>
                                 <span
                                     v-if="a.has_conflict"
-                                    class="etiquette bg-red-100 text-red-900"
+                                    class="etiquette bg-red-100 text-red-900 dark:bg-red-500/15 dark:text-red-200"
                                     >Conflit d'intérêts déclaré</span
                                 >
                                 <span
                                     v-else-if="a.declared"
-                                    class="etiquette bg-green-100 text-green-900"
+                                    class="etiquette bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200"
                                     >Aucun lien</span
                                 >
                                 <span
                                     v-else
-                                    class="etiquette bg-amber-100 text-amber-900"
+                                    class="etiquette bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
                                     >À déclarer</span
                                 >
                             </td>
@@ -194,7 +194,7 @@ const declareConflict = (a: any) => {
                                         a.scored >= criteriaCount &&
                                         criteriaCount
                                     "
-                                    class="etiquette bg-green-100 text-green-900"
+                                    class="etiquette bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200"
                                     >Noté</span
                                 >
                                 <span v-else class="etiquette">{{

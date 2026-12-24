@@ -6,6 +6,8 @@ import AppLayout from '@/layouts/AppLayout.vue';
 /** Gabarit commun des écrans internes : fil d'Ariane, titre, messages, actions. */
 defineProps<{
     title: string;
+    /** Titre affiché, s'il diffère du titre de l'onglet. */
+    heading?: string;
     subtitle?: string;
     breadcrumbs?: { title: string; href: string }[];
 }>();
@@ -14,12 +16,23 @@ defineProps<{
 <template>
     <Head :title="title" />
     <AppLayout :breadcrumbs="breadcrumbs ?? [{ title, href: '#' }]">
-        <div class="flex flex-1 flex-col gap-4 p-4">
+        <div
+            class="apparition mx-auto flex w-full max-w-[1400px] flex-1 flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+        >
             <FlashMessages />
-            <header class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <h1 class="text-xl font-semibold">{{ title }}</h1>
-                    <p v-if="subtitle" class="text-sm text-muted-foreground">
+            <header
+                class="flex flex-wrap items-end justify-between gap-x-6 gap-y-3"
+            >
+                <div class="min-w-0 space-y-1.5">
+                    <h1
+                        class="text-2xl leading-tight font-semibold text-balance sm:text-3xl"
+                    >
+                        {{ heading ?? title }}
+                    </h1>
+                    <p
+                        v-if="subtitle"
+                        class="max-w-3xl text-sm leading-relaxed text-muted-foreground"
+                    >
                         {{ subtitle }}
                     </p>
                 </div>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import StatutBadge from '@/components/app/StatutBadge.vue';
+import { note } from '@/lib/format';
 
 /** Indicateurs de pilotage RH. `compact` : version résumée pour le tableau de bord. */
 defineProps<{ stats: any; compact?: boolean }>();
@@ -8,16 +9,20 @@ defineProps<{ stats: any; compact?: boolean }>();
 
 <template>
     <section aria-labelledby="p-etapes">
-        <h2 id="p-etapes" class="mb-2 font-semibold">
+        <h2 id="p-etapes" class="mb-3 text-base font-semibold">
             Avis en cours par étape
         </h2>
         <div class="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
             <div v-for="s in stats.by_stage" :key="s.value" class="carte">
-                <p class="text-2xl font-semibold">{{ s.n }}</p>
-                <p class="text-xs text-muted-foreground">{{ s.label }}</p>
+                <p class="font-serif text-4xl leading-none font-semibold">
+                    {{ s.n }}
+                </p>
+                <p class="mt-2 text-xs font-medium text-muted-foreground">
+                    {{ s.label }}
+                </p>
             </div>
             <div class="carte">
-                <p class="text-2xl font-semibold">
+                <p class="font-serif text-4xl leading-none font-semibold">
                     {{ stats.average_days ?? '—'
                     }}<span
                         v-if="stats.average_days !== null"
@@ -26,7 +31,7 @@ defineProps<{ stats: any; compact?: boolean }>();
                         j</span
                     >
                 </p>
-                <p class="text-xs text-muted-foreground">
+                <p class="mt-2 text-xs font-medium text-muted-foreground">
                     Délai moyen de recrutement (publication → rapport validé, 12
                     mois)
                 </p>
@@ -35,8 +40,10 @@ defineProps<{ stats: any; compact?: boolean }>();
     </section>
 
     <section v-if="stats.late.length" class="carte" aria-labelledby="p-retard">
-        <h2 id="p-retard" class="mb-2 font-semibold">Évaluations en retard</h2>
-        <ul class="divide-y text-sm">
+        <h2 id="p-retard" class="mb-3 text-base font-semibold">
+            Évaluations en retard
+        </h2>
+        <ul class="divide-y divide-border text-sm">
             <li
                 v-for="(l, i) in stats.late"
                 :key="i"
@@ -50,7 +57,8 @@ defineProps<{ stats: any; compact?: boolean }>();
                         >{{ l.title }}</Link
                     ></span
                 >
-                <span class="etiquette bg-amber-100 text-amber-900"
+                <span
+                    class="etiquette bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
                     >{{ l.pending }} dossier(s) sur {{ l.total }} à noter</span
                 >
             </li>
@@ -58,7 +66,7 @@ defineProps<{ stats: any; compact?: boolean }>();
     </section>
 
     <section class="carte" aria-labelledby="p-avis">
-        <h2 id="p-avis" class="mb-2 font-semibold">
+        <h2 id="p-avis" class="mb-3 text-base font-semibold">
             Candidatures par avis et par source
         </h2>
         <div class="overflow-x-auto">
@@ -119,7 +127,7 @@ defineProps<{ stats: any; compact?: boolean }>();
     </section>
 
     <section class="carte" aria-labelledby="p-genre">
-        <h2 id="p-genre" class="mb-2 font-semibold">
+        <h2 id="p-genre" class="mb-3 text-base font-semibold">
             Taux de femmes à chaque étape (12 derniers mois)
         </h2>
         <div class="overflow-x-auto">
@@ -141,15 +149,15 @@ defineProps<{ stats: any; compact?: boolean }>();
                         <td>{{ g.total }}</td>
                         <td>{{ g.femmes }}</td>
                         <td class="font-semibold">
-                            {{ g.taux === null ? '—' : `${g.taux} %` }}
+                            {{ g.taux === null ? '—' : `${note(g.taux)} %` }}
                         </td>
                         <td>
                             <div
-                                class="h-2 rounded bg-muted"
+                                class="h-2 overflow-hidden rounded-full bg-muted"
                                 aria-hidden="true"
                             >
                                 <div
-                                    class="h-2 rounded bg-primary"
+                                    class="h-2 rounded-full bg-[var(--psi-accent)] transition-[width] duration-700"
                                     :style="{ width: `${g.taux ?? 0}%` }"
                                 />
                             </div>
