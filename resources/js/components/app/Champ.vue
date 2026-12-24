@@ -13,7 +13,10 @@ defineProps<{
     <div class="grid gap-1.5">
         <label :for="id" class="text-sm font-medium">
             {{ label }}
-            <span v-if="required" class="text-red-700" aria-hidden="true"
+            <span
+                v-if="required"
+                class="text-red-700 dark:text-red-300"
+                aria-hidden="true"
                 >*</span
             >
         </label>
@@ -25,7 +28,7 @@ defineProps<{
             v-if="error"
             :id="`${id}-erreur`"
             role="alert"
-            class="text-sm text-red-700"
+            class="text-sm text-red-700 dark:text-red-300"
         >
             {{ error }}
         </p>

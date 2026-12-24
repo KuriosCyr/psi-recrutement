@@ -248,6 +248,22 @@ it('suit l\'avancement de chaque membre : notés, en retard, conflits', function
         ->where('progress.1.done', 1)->where('progress.1.conflicts', 1)->where('progress.1.pending', 1)->where('progress.1.undeclared', 1));
 });
 
+it('garde l\'avancement du comité une fois la présélection close', function () {
+    [$posting] = avisAvecGrille();
+    $alice = membre($posting);
+    $apps = [dossier($posting, S::EnExamen), dossier($posting, S::EnExamen)];
+    noter($alice, $apps[0], true, 5, 5);
+    noter($alice, $apps[1], true, 5, 5);
+
+    // Fin de la présélection : les dossiers ne sont plus « en examen ».
+    $apps[0]->forceFill(['status' => S::Preselectionne])->save();
+    $apps[1]->forceFill(['status' => S::Ecarte])->save();
+    $posting->forceFill(['status' => PostingStatus::Epreuves])->save();
+
+    $this->actingAs(rh())->get("/interne/avis/{$posting->id}/preselection")->assertInertia(fn ($p) => $p
+        ->where('progress.0.total', 2)->where('progress.0.done', 2)->where('progress.0.pending', 0));
+});
+
 it('relance par e-mail uniquement les membres en retard', function () {
     Mail::fake();
     [$posting] = avisAvecGrille();

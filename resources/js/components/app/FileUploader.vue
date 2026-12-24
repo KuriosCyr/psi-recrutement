@@ -135,7 +135,7 @@ function cancel() {
     <div>
         <div
             v-if="modelValue"
-            class="flex items-center justify-between gap-2 rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm"
+            class="flex items-center justify-between gap-2 rounded-md border border-green-300 bg-green-50 px-3 py-2 text-sm dark:border-lime-500/30 dark:bg-lime-500/10"
         >
             <span class="min-w-0 truncate"
                 ><span aria-hidden="true">✓ </span>{{ modelValue.name }}
@@ -176,7 +176,7 @@ function cancel() {
                 <div
                     v-if="state === 'error'"
                     role="alert"
-                    class="mt-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900"
+                    class="mt-2 rounded-md border border-red-300 bg-red-50 px-3 py-2 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10"
                 >
                     <p>{{ message }}</p>
                     <button

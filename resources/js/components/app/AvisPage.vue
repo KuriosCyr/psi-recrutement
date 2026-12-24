@@ -44,18 +44,18 @@ const base = `/interne/avis/${props.posting.id}`;
             <slot name="actions" />
         </template>
         <nav
-            class="-mt-1 flex gap-1 overflow-x-auto border-b"
+            class="-mt-2 flex gap-6 overflow-x-auto border-b border-border"
             aria-label="Sections de l'avis"
         >
             <Link
                 v-for="tab in tabs"
                 :key="tab.key"
                 :href="base + tab.path"
-                class="border-b-2 px-3 py-2 text-sm whitespace-nowrap"
+                class="-mb-px border-b-2 py-3 text-sm font-semibold whitespace-nowrap transition-colors duration-200"
                 :class="
                     tab.key === current
-                        ? 'border-primary font-semibold text-primary'
-                        : 'border-transparent text-muted-foreground hover:text-foreground'
+                        ? 'border-foreground text-foreground'
+                        : 'border-transparent text-muted-foreground hover:border-[var(--psi-accent)] hover:text-foreground'
                 "
                 :aria-current="tab.key === current ? 'page' : undefined"
             >

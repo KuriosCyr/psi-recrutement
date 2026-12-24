@@ -64,14 +64,14 @@ const reject = () => {
         <div
             v-if="request.status === 'rejetee'"
             role="alert"
-            class="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900"
+            class="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-500/30 dark:bg-red-500/10"
         >
             <strong>Demande rejetée</strong> par {{ request.decider }} le
             {{ request.decided_at }}. Motif : {{ request.rejection_reason }}
         </div>
         <div
             v-if="request.status === 'validee'"
-            class="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900"
+            class="rounded-md border border-green-300 bg-green-50 p-3 text-sm text-green-900 dark:border-lime-500/30 dark:bg-lime-500/10"
         >
             Demande validée par {{ request.decider }} le
             {{ request.decided_at }}.

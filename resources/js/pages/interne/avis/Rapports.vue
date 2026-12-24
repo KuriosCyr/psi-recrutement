@@ -101,7 +101,7 @@ const validate = (r: any) => {
                             le {{ r.generated_at }} par {{ r.generated_by }}
                             <span
                                 v-if="r.validated_at"
-                                class="etiquette ml-1 bg-green-100 text-green-900"
+                                class="etiquette ml-1 bg-green-100 text-green-900 dark:bg-lime-500/15 dark:text-lime-200"
                                 >Validée par {{ r.validated_by }} le
                                 {{ r.validated_at }}</span
                             >
@@ -114,7 +114,7 @@ const validate = (r: any) => {
                     </div>
                     <div
                         v-if="r.can_validate"
-                        class="flex flex-wrap items-center gap-3 rounded-md border border-green-300 bg-green-50 p-3"
+                        class="flex flex-wrap items-center gap-3 rounded-md border border-green-300 bg-green-50 p-3 dark:border-lime-500/30 dark:bg-lime-500/10"
                     >
                         <label class="flex items-center gap-2"
                             ><input

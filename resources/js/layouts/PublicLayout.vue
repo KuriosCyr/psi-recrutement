@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import '@fontsource-variable/fraunces';
-import '@fontsource-variable/inter';
 import { Head, Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import FlashMessages from '@/components/app/FlashMessages.vue';

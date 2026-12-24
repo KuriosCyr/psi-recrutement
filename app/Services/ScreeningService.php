@@ -133,7 +133,13 @@ class ScreeningService
      */
     public function progress(JobPosting $posting): Collection
     {
-        $applicationIds = $this->evaluable($posting)->pluck('id');
+        // Pendant la présélection : les dossiers encore à examiner. Après : ceux qui ont été examinés,
+        // sinon le travail du comité s'afficherait « 0 / 0 » une fois les dossiers sortis de l'examen.
+        $applicationIds = $posting->status === PostingStatus::Preselection
+            ? $this->evaluable($posting)->pluck('id')
+            : $posting->applications()
+                ->where(fn ($q) => $q->whereHas('scores')->orWhereHas('conflictDeclarations'))
+                ->pluck('id');
         $criteriaCount = $posting->criteria()->count();
         $declarations = ConflictDeclaration::query()->whereIn('application_id', $applicationIds)->get()->groupBy('user_id');
         $scored = ScreeningScore::query()->whereIn('application_id', $applicationIds)

@@ -3,6 +3,7 @@ import { router, usePage } from '@inertiajs/vue3';
 import { computed, reactive } from 'vue';
 import Page from '@/components/app/Page.vue';
 import Pagination from '@/components/app/Pagination.vue';
+import { libelleAction, libelleFamille } from '@/lib/audit';
 
 const props = defineProps<{
     logs: any;
@@ -39,11 +40,11 @@ const reset = () => {
         subtitle="Qui a fait quoi, sur quoi, quand. Le journal ne peut pas être modifié depuis l'application."
     >
         <form
-            class="grid gap-2 sm:grid-cols-2 lg:grid-cols-6"
+            class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(12rem,2fr)_repeat(2,minmax(11rem,1.3fr))_repeat(2,minmax(9.5rem,1fr))]"
             role="search"
             @submit.prevent="search"
         >
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 xl:col-span-1">
                 <label for="q" class="sr-only">Rechercher</label
                 ><input
                     id="q"
@@ -63,7 +64,7 @@ const reset = () => {
                 >
                     <option value="">Toutes les actions</option>
                     <option v-for="a in families" :key="a" :value="a">
-                        {{ a }}
+                        {{ libelleFamille(a) }}
                     </option>
                 </select>
             </div>
@@ -101,7 +102,7 @@ const reset = () => {
                     aria-label="Au"
                 />
             </div>
-            <div class="flex gap-2 lg:col-span-6">
+            <div class="flex gap-2 sm:col-span-2 xl:col-span-5">
                 <button type="submit" class="btn-secondaire">Filtrer</button
                 ><button type="button" class="btn-secondaire" @click="reset">
                     Effacer
@@ -134,8 +135,12 @@ const reset = () => {
                     <tr v-for="l in logs.data" :key="l.id">
                         <td class="whitespace-nowrap">{{ l.at }}</td>
                         <td>{{ l.actor }}</td>
-                        <td>
-                            <code class="text-xs">{{ l.action }}</code>
+                        <td class="min-w-52">
+                            {{ libelleAction(l.action) }}
+                            <code
+                                class="block text-[11px] text-muted-foreground"
+                                >{{ l.action }}</code
+                            >
                         </td>
                         <td
                             v-if="l.masked"

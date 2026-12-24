@@ -210,7 +210,7 @@ const submit = () =>
                         <p
                             v-if="err(`files.${i}.file`)"
                             role="alert"
-                            class="text-sm text-red-700"
+                            class="text-sm text-red-700 dark:text-red-300"
                         >
                             {{ err(`files.${i}.file`) }}
                         </p>

@@ -11,8 +11,10 @@
 
 @theme inline {
     --font-sans:
-        ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-        'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+        'Inter Variable', ui-sans-serif, system-ui, sans-serif,
+        'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+        'Noto Color Emoji';
+    --font-serif: 'Fraunces Variable', Georgia, serif;
 
     --radius-lg: var(--radius);
     --radius-md: calc(var(--radius) - 2px);
@@ -80,73 +82,49 @@
     }
 }
 
-@layer utilities {
-    body,
-    html {
-        --font-sans:
-            ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
-            'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-    }
-}
-
+/*
+ * IDENTITÉ « ÉDITORIAL CHALEUREUX » (piste B), pour toute l'application.
+ * Fond sable, cartes blanches, encre presque noire, titres Fraunces, orange PSI pour les accents.
+ * Les gris de Tailwind sont remplacés par des gris chauds. Couleurs de base : theme-psi.css.
+ */
 :root,
 .theme-clair {
-    --background: hsl(0 0% 100%);
-    --foreground: hsl(0 0% 3.9%);
-    --card: hsl(0 0% 100%);
-    --card-foreground: hsl(0 0% 3.9%);
-    --popover: hsl(0 0% 100%);
-    --popover-foreground: hsl(0 0% 3.9%);
-    --primary: var(--psi-primaire);
-    --primary-foreground: hsl(0 0% 98%);
-    --secondary: hsl(0 0% 92.1%);
-    --secondary-foreground: hsl(0 0% 9%);
-    --muted: hsl(0 0% 96.1%);
-    --muted-foreground: hsl(0 0% 40%);
-    --accent: hsl(0 0% 96.1%);
-    --accent-foreground: hsl(0 0% 9%);
-    --destructive: hsl(0 84.2% 60.2%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 92.8%);
-    --input: hsl(0 0% 89.8%);
-    --ring: var(--psi-primaire);
-    --chart-1: hsl(12 76% 61%);
-    --chart-2: hsl(173 58% 39%);
-    --chart-3: hsl(197 37% 24%);
-    --chart-4: hsl(43 74% 66%);
-    --chart-5: hsl(27 87% 67%);
-    --radius: 0.5rem;
-    --sidebar-background: hsl(0 0% 98%);
-    --sidebar-foreground: hsl(240 5.3% 26.1%);
-    --sidebar-primary: hsl(0 0% 10%);
-    --sidebar-primary-foreground: hsl(0 0% 98%);
-    --sidebar-accent: hsl(0 0% 94%);
-    --sidebar-accent-foreground: hsl(0 0% 30%);
-    --sidebar-border: hsl(0 0% 91%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(0 0% 98%);
-}
-
-/*
- * Portail public et espace candidat : style « éditorial chaleureux ».
- * Fond sable, encre presque noire, titres Fraunces, orange PSI pour les accents.
- * Les gris de Tailwind y sont remplacés par des gris chauds.
- */
-.theme-clair {
-    color-scheme: light;
-    font-family: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-    --background: #fffdf9;
+    --background: var(--psi-sable);
     --foreground: var(--psi-encre);
+    --card: #ffffff;
+    --card-foreground: var(--psi-encre);
+    --popover: #ffffff;
+    --popover-foreground: var(--psi-encre);
     --primary: var(--psi-encre);
     --primary-foreground: var(--psi-sable);
-    --accent: #f3ece0;
-    --accent-foreground: var(--psi-encre);
+    --secondary: #f3ece0;
+    --secondary-foreground: var(--psi-encre);
     --muted: #f3ece0;
     --muted-foreground: #5e5446;
+    --accent: #f3ece0;
+    --accent-foreground: var(--psi-encre);
+    --destructive: #b42318;
+    --destructive-foreground: #ffffff;
     --border: var(--psi-trait);
     --input: #ded3c1;
     --ring: var(--psi-ocre);
+    --lien: var(--psi-ocre);
+    --champ: #fffdf9;
+    --chart-1: var(--psi-ocre);
+    --chart-2: var(--psi-primaire);
+    --chart-3: #1f4f86;
+    --chart-4: #f29400;
+    --chart-5: #80a312;
     --radius: 0.625rem;
+    --sidebar-background: #f3ece0;
+    --sidebar-foreground: #3d352a;
+    --sidebar-primary: var(--psi-encre);
+    --sidebar-primary-foreground: var(--psi-sable);
+    --sidebar-accent: #ffffff;
+    --sidebar-accent-foreground: var(--psi-encre);
+    --sidebar-border: var(--psi-trait);
+    --sidebar-ring: var(--psi-ocre);
+    --sidebar: #f3ece0;
     --color-gray-200: var(--psi-trait);
     --color-neutral-50: #faf6ef;
     --color-neutral-100: #f3ece0;
@@ -160,40 +138,60 @@
     --color-neutral-900: var(--psi-encre);
 }
 
+/* Le portail public et l'espace candidat restent clairs, même si l'ordinateur est en mode sombre. */
+.theme-clair {
+    color-scheme: light;
+}
+
+/* Mode sombre de l'espace interne (réglage « Apparence ») : mêmes tons, chauds, de nuit. */
 .dark {
-    --background: hsl(0 0% 3.9%);
-    --foreground: hsl(0 0% 98%);
-    --card: hsl(0 0% 3.9%);
-    --card-foreground: hsl(0 0% 98%);
-    --popover: hsl(0 0% 3.9%);
-    --popover-foreground: hsl(0 0% 98%);
-    --primary: hsl(0 0% 98%);
-    --primary-foreground: hsl(0 0% 9%);
-    --secondary: hsl(0 0% 14.9%);
-    --secondary-foreground: hsl(0 0% 98%);
-    --muted: hsl(0 0% 16.08%);
-    --muted-foreground: hsl(0 0% 63.9%);
-    --accent: hsl(0 0% 14.9%);
-    --accent-foreground: hsl(0 0% 98%);
-    --destructive: hsl(0 84% 60%);
-    --destructive-foreground: hsl(0 0% 98%);
-    --border: hsl(0 0% 14.9%);
-    --input: hsl(0 0% 14.9%);
-    --ring: hsl(0 0% 83.1%);
-    --chart-1: hsl(220 70% 50%);
-    --chart-2: hsl(160 60% 45%);
-    --chart-3: hsl(30 80% 55%);
-    --chart-4: hsl(280 65% 60%);
-    --chart-5: hsl(340 75% 55%);
-    --sidebar-background: hsl(0 0% 7%);
-    --sidebar-foreground: hsl(0 0% 95.9%);
-    --sidebar-primary: hsl(360, 100%, 100%);
-    --sidebar-primary-foreground: hsl(0 0% 100%);
-    --sidebar-accent: hsl(0 0% 15.9%);
-    --sidebar-accent-foreground: hsl(240 4.8% 95.9%);
-    --sidebar-border: hsl(0 0% 15.9%);
-    --sidebar-ring: hsl(217.2 91.2% 59.8%);
-    --sidebar: hsl(240 5.9% 10%);
+    color-scheme: dark;
+    --background: #171411;
+    --foreground: #f3ece0;
+    --card: #211d19;
+    --card-foreground: #f3ece0;
+    --popover: #211d19;
+    --popover-foreground: #f3ece0;
+    --primary: #f3ece0;
+    --primary-foreground: #171411;
+    --secondary: #2c2621;
+    --secondary-foreground: #f3ece0;
+    --muted: #2c2621;
+    --muted-foreground: #b9ad99;
+    --accent: #2c2621;
+    --accent-foreground: #f3ece0;
+    --destructive: #f97066;
+    --destructive-foreground: #171411;
+    --border: #3a332c;
+    --input: #4a4138;
+    --ring: #f5a524;
+    --lien: #f5a524;
+    --champ: #1b1815;
+    --chart-1: #f5a524;
+    --chart-2: #a6c33a;
+    --chart-3: #7cb2f0;
+    --chart-4: #f29400;
+    --chart-5: #80a312;
+    --sidebar-background: #110f0d;
+    --sidebar-foreground: #d9cfbf;
+    --sidebar-primary: #f3ece0;
+    --sidebar-primary-foreground: #171411;
+    --sidebar-accent: #2c2621;
+    --sidebar-accent-foreground: #f3ece0;
+    --sidebar-border: #2c2621;
+    --sidebar-ring: #f5a524;
+    --sidebar: #110f0d;
+    --color-gray-200: #3a332c;
+    --color-neutral-50: #211d19;
+    --color-neutral-100: #2c2621;
+    --color-neutral-200: #3a332c;
+    --color-neutral-300: #4a4138;
+    --color-neutral-400: #6b604f;
+    --color-neutral-500: #9a8e7b;
+    --color-neutral-600: #b9ad99;
+    --color-neutral-700: #cfc4b2;
+    --color-neutral-800: #e6dccb;
+    --color-neutral-900: #f3ece0;
 }
 
 @layer base {
@@ -207,40 +205,69 @@
 
 /* Classes communes de l'application (formulaires, boutons, tableaux) */
 @layer components {
+    h1,
+    .titre-serif,
+    .theme-clair h2 {
+        font-family: var(--font-serif);
+        letter-spacing: -0.01em;
+    }
     .champ {
-        @apply block w-full rounded-md border border-input bg-background px-3 py-2 text-base shadow-xs transition-[border-color,box-shadow] duration-200 hover:border-neutral-400 sm:text-sm;
-        @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+        @apply block w-full rounded-[10px] border border-input bg-[var(--champ)] px-3.5 py-2.5 text-base text-foreground transition-[border-color,box-shadow] duration-200 hover:border-neutral-400 sm:text-sm;
+        @apply focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/20 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-60;
     }
     .btn,
     .btn-primaire,
     .btn-secondaire,
     .btn-danger {
-        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border border-transparent px-4 py-2 text-sm font-medium whitespace-nowrap transition-[background-color,border-color,box-shadow,opacity,transform] duration-200 active:scale-[0.97];
-        @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50;
+        @apply inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-transparent px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-[background-color,border-color,box-shadow,opacity,transform] duration-200 active:scale-[0.97];
+        @apply focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
     }
     .btn-primaire {
-        @apply bg-primary text-primary-foreground shadow-xs hover:opacity-90 hover:shadow-md;
+        @apply bg-primary text-primary-foreground hover:bg-primary/88 hover:shadow-[0_10px_24px_-12px_rgba(29,26,22,0.6)];
     }
     .btn-secondaire {
-        @apply border-input bg-background text-foreground hover:bg-accent;
+        @apply border-border bg-card text-foreground hover:border-foreground/60;
     }
     .btn-danger {
-        @apply bg-red-700 text-white hover:bg-red-800;
+        @apply bg-destructive text-destructive-foreground hover:bg-destructive/90;
     }
     .btn-petit {
-        @apply px-2.5 py-1 text-xs;
+        @apply rounded-lg px-3 py-1.5 text-xs;
+    }
+    .theme-clair
+        :is(.btn, .btn-primaire, .btn-secondaire, .btn-danger):not(.btn-petit) {
+        @apply px-5 py-3;
+    }
+    .theme-clair .champ {
+        @apply px-4 py-3;
     }
     .tableau {
         @apply w-full border-collapse text-sm;
     }
     .tableau th {
-        @apply border-b bg-muted/50 px-3 py-2 text-left font-medium whitespace-nowrap text-muted-foreground;
+        @apply border-b border-border bg-muted/60 px-3 py-2.5 text-left text-xs font-semibold tracking-wide whitespace-nowrap text-muted-foreground uppercase;
     }
     .tableau td {
-        @apply border-b px-3 py-2 align-top;
+        @apply border-b border-border px-3 py-3 align-top;
+    }
+    .tableau tbody tr {
+        @apply transition-colors duration-150 hover:bg-muted/40;
+    }
+    /* Les en-têtes triables sont des boutons : ils reprennent le style de l'en-tête. */
+    .tableau th :is(button, a) {
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+    }
+    /* Dans un tableau, un lien n'est souligné qu'au survol : la page reste lisible. */
+    .tableau .lien {
+        @apply font-semibold text-foreground no-underline decoration-[var(--psi-accent)] hover:text-[var(--lien)] hover:underline;
     }
     .carte {
-        @apply rounded-lg border bg-card p-4 text-card-foreground;
+        @apply rounded-2xl border border-border bg-card p-5 text-card-foreground;
+    }
+    .theme-clair .carte {
+        @apply p-6;
     }
     /* Apparition en douceur, décalée par élément avec --delai */
     .apparition {
@@ -248,43 +275,10 @@
         animation-delay: var(--delai, 0ms);
     }
     .etiquette {
-        @apply inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground;
+        @apply inline-flex items-center rounded-full bg-muted px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-foreground;
     }
     .lien {
-        @apply font-medium text-primary underline underline-offset-2 hover:opacity-80;
-    }
-
-    /* Piste B, dans le portail seulement */
-    .theme-clair :is(h1, h2, .titre-serif) {
-        font-family: 'Fraunces Variable', Georgia, serif;
-        letter-spacing: -0.01em;
-    }
-    .theme-clair .champ {
-        @apply rounded-[10px] px-4 py-3 shadow-none hover:border-neutral-400 focus-visible:border-[var(--psi-ocre)] focus-visible:ring-[3px] focus-visible:ring-[var(--psi-ocre)]/20;
-    }
-    .theme-clair .btn,
-    .theme-clair .btn-primaire,
-    .theme-clair .btn-secondaire,
-    .theme-clair .btn-danger {
-        @apply rounded-[10px] px-5 py-3 font-semibold;
-    }
-    .theme-clair .btn-petit {
-        @apply px-3 py-1.5 text-xs;
-    }
-    .theme-clair .btn-primaire {
-        @apply shadow-none hover:bg-[#2b241b] hover:opacity-100 hover:shadow-[0_10px_24px_-12px_rgba(29,26,22,0.6)];
-    }
-    .theme-clair .btn-secondaire {
-        @apply border-[var(--psi-trait)] bg-white hover:border-[var(--psi-encre)] hover:bg-white;
-    }
-    .theme-clair .lien {
-        @apply text-[var(--psi-ocre)] decoration-[var(--psi-accent)] decoration-2 underline-offset-4 hover:text-[#6e3a00] hover:opacity-100;
-    }
-    .theme-clair .carte {
-        @apply rounded-2xl border-[var(--psi-trait)] bg-white p-6;
-    }
-    .theme-clair .etiquette {
-        @apply bg-[#f3ece0] text-[var(--psi-encre)];
+        @apply font-medium text-[var(--lien)] underline decoration-[var(--psi-accent)] decoration-2 underline-offset-4 transition-colors hover:text-foreground;
     }
     /* Ligne d'avis : s'élargit au survol, le titre se souligne en orange */
     .ligne-avis {

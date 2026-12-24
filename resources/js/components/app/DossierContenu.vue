@@ -20,7 +20,7 @@ const current = ref<any>(
                     Dossier anonymisé : les données d'identité et les pièces ont
                     été effacées.
                 </p>
-                <dl class="grid gap-2 sm:grid-cols-2">
+                <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-2">
                     <div>
                         <dt class="text-muted-foreground">Nom et prénom</dt>
                         <dd class="font-medium">{{ application.full_name }}</dd>
@@ -34,7 +34,9 @@ const current = ref<any>(
                     </div>
                     <div>
                         <dt class="text-muted-foreground">E-mail</dt>
-                        <dd>{{ application.email ?? '—' }}</dd>
+                        <dd class="break-all">
+                            {{ application.email ?? '—' }}
+                        </dd>
                     </div>
                     <div>
                         <dt class="text-muted-foreground">Téléphone</dt>

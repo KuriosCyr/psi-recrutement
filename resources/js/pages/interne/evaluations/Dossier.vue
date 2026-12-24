@@ -126,7 +126,7 @@ const submit = () =>
                             err(`scores.${c.id}.score`)
                         "
                         role="alert"
-                        class="text-sm text-red-700"
+                        class="text-sm text-red-700 dark:text-red-300"
                     >
                         {{
                             err(`scores.${c.id}.passed`) ??

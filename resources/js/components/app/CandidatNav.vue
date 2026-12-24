@@ -11,17 +11,17 @@ const tabs = [
 
 <template>
     <nav
-        class="flex gap-1 overflow-x-auto border-b"
+        class="flex gap-7 overflow-x-auto border-b border-border"
         aria-label="Espace candidat"
     >
         <Link
             v-for="tab in tabs"
             :key="tab.key"
             :href="tab.href"
-            class="border-b-2 px-3 py-2 text-sm whitespace-nowrap"
+            class="-mb-px border-b-2 py-3 text-[15px] font-semibold whitespace-nowrap transition-colors duration-200 hover:border-[var(--psi-accent)] hover:text-foreground"
             :class="
                 tab.key === current
-                    ? 'border-[var(--psi-primaire)] font-semibold text-[var(--psi-primaire)]'
+                    ? 'border-foreground text-foreground'
                     : 'border-transparent text-neutral-600'
             "
             :aria-current="tab.key === current ? 'page' : undefined"

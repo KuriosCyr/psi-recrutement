@@ -88,11 +88,11 @@ const applyBulk = () => {
         </template>
 
         <form
-            class="grid gap-2 sm:grid-cols-2 lg:grid-cols-6"
+            class="grid gap-2 sm:grid-cols-2 xl:grid-cols-[minmax(14rem,2fr)_repeat(3,minmax(10.5rem,1fr))_auto]"
             role="search"
             @submit.prevent="search"
         >
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 xl:col-span-1">
                 <label for="q" class="sr-only">Rechercher</label
                 ><input
                     id="q"
@@ -289,7 +289,7 @@ const applyBulk = () => {
                             >
                             <span
                                 v-if="a.duplicate"
-                                class="etiquette ml-1 bg-amber-100 text-amber-900"
+                                class="etiquette ml-1 bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200"
                                 >Doublon possible</span
                             >
                             <br /><span class="text-xs text-muted-foreground">{{
